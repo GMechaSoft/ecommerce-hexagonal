@@ -13,9 +13,11 @@ Estado:
 - **Hecho:**
   - la arquitectura está acordada y documentada en los ADR 0001–0007 (`docs/adr/`). Los ADR
     mandan: si este plan y un ADR difieren, vale el ADR;
-  - paso 1a: los seis módulos Maven compilan y `contextLoads` pasa, sin código de negocio.
+  - paso 1a: los seis módulos Maven compilan y `contextLoads` pasa, sin código de negocio;
+  - paso 1b: Error Prone + NullAway; un `null` sin comprobar en un paquete `@NullMarked` no
+    compila.
 - **Pendiente:**
-  - paso 1b: Error Prone + NullAway;
+  - paso 2: entorno y calidad;
   - `frontend/` es el esqueleto de Angular 22, sin tocar.
 
 ## Arquitectura acordada
@@ -227,15 +229,19 @@ análisis de nulabilidad.
 
 #### 1b. Error Prone + NullAway (ADR 0006)
 
-- En `pluginManagement` del agregador, `maven-compiler-plugin` con Error Prone + NullAway:
-  - `annotationProcessorPaths`;
-  - `-XDcompilePolicy=simple`;
-  - `-Xplugin:ErrorProne`;
-  - `-XepOpt:NullAway:OnlyNullMarked=true`;
-  - `-XepOpt:NullAway:JSpecifyMode=true`;
-  - `-XepOpt:NullAway:ExcludedClassAnnotations=jakarta.persistence.Entity`.
-- `.mvn/jvm.config` con los `--add-exports`/`--add-opens` que Error Prone exige.
-- Las versiones de Error Prone y NullAway se toman de Maven Central al implementar.
+- En `pluginManagement` del agregador, `maven-compiler-plugin` con Error Prone 2.53.0 +
+  NullAway 0.14.4 (versiones en las propiedades `error-prone.version` y `nullaway.version`):
+  - `annotationProcessorPaths` con `error_prone_core` y `nullaway`;
+  - `-XDcompilePolicy=simple` y `--should-stop=ifError=FLOW`;
+  - `-XDaddTypeAnnotationsToSymbol=true`: solo con JDK 21 (21.0.8 o posterior, build OpenJDK);
+    sin él, el modo JSpecify de NullAway no lee las anotaciones de tipo del bytecode. Se
+    quita al pasar a un JDK 22 o posterior;
+  - `-Xplugin:ErrorProne` con `-Xep:NullAway:ERROR` (NullAway es `WARNING` por defecto y no
+    rompería el build), `-XepOpt:NullAway:OnlyNullMarked=true`,
+    `-XepOpt:NullAway:JSpecifyMode=true` y
+    `-XepOpt:NullAway:ExcludedClassAnnotations=jakarta.persistence.Entity`.
+- `.mvn/jvm.config` con los ocho `--add-exports` y los dos `--add-opens` de `jdk.compiler`
+  que Error Prone exige, porque javac se ejecuta dentro de la JVM de Maven.
 
 **Verificación:** `./mvnw -B verify` sigue en verde. La prueba negativa es temporal y se
 revierte: desreferenciar un parámetro `@Nullable` sin comprobarlo debe fallar al compilar.
