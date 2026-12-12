@@ -162,8 +162,8 @@ El compilador no detecta estos casos; se revisan en code review:
 - **`maven-dependency-plugin:analyze` con `failOnWarning`:** obliga a declarar todo lo que se
   usa, pero exige excepciones para los starters de Spring Boot y las dependencias `runtime`, y
   añade configuración que no aporta a las reglas entre nuestros módulos.
-- **Módulos de Java (JPMS, `module-info.java`):** darían visibilidad por jar (como `internal` en
-  .NET), pero chocan con la reflexión de Spring y Hibernate y obligan a abrir paquetes.
+- **Módulos de Java (JPMS, `module-info.java`):** darían visibilidad por jar (paquetes no
+  exportados), pero chocan con la reflexión de Spring y Hibernate y obligan a abrir paquetes.
 
 ## Consecuencias
 

@@ -10,11 +10,12 @@ están fuera del repositorio, en `../documentacion/`, porque son confidenciales.
 
 Estado:
 
-- **Hecho:** la arquitectura está acordada y documentada en los ADR 0001–0007
-  (`docs/adr/`). Los ADR mandan: si este plan y un ADR difieren, vale el ADR.
+- **Hecho:**
+  - la arquitectura está acordada y documentada en los ADR 0001–0007 (`docs/adr/`). Los ADR
+    mandan: si este plan y un ADR difieren, vale el ADR;
+  - paso 1a: los seis módulos Maven compilan y `contextLoads` pasa, sin código de negocio.
 - **Pendiente:**
-  - `backend/` solo contiene el Maven Wrapper: el esqueleto de Spring Initializr se eliminó
-    y la estructura multimódulo se construye desde cero (paso 1).
+  - paso 1b: Error Prone + NullAway;
   - `frontend/` es el esqueleto de Angular 22, sin tocar.
 
 ## Arquitectura acordada
@@ -166,11 +167,12 @@ análisis de nulabilidad.
 
 #### 1a. Estructura
 
-- **`backend/pom.xml` se crea como agregador**:
+- **`backend/pom.xml` se crea como agregador y pom padre de los módulos:**
   - `packaging pom`, padre `spring-boot-starter-parent` 4.2.0 y Java 21;
   - `<modules>`: `domain`, `application`, `persistence`, `security`, `composition`, `http`;
-  - `dependencyManagement` (como `Directory.Packages.props`) para los seis módulos y
-    JSpecify; la versión de JSpecify se toma de Maven Central al implementar;
+  - `dependencyManagement` para los módulos de los que
+    otros dependen (todos salvo `http`); JSpecify no se declara porque su versión (1.0.1) ya
+    la fija el BOM de Spring Boot;
   - sin `<dependencies>` ni plugins de build: cada módulo declara lo suyo.
 - **Módulos:** cada uno tiene su `pom.xml`, su paquete raíz `com.ecommerce.<capa>`, JSpecify
   como `provided` y un `package-info.java` con `@NullMarked`. Se aplican las reglas de
@@ -201,8 +203,8 @@ análisis de nulabilidad.
     auto-configuración de Boot 4 se comprueban en el jar al implementar;
   - el archivo `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`;
   - sin `@AutoConfiguration` vacíos por feature: se crean al construir cada feature.
-- **`persistence`:** carpeta `src/main/resources/db/migration/`. Si Flyway no arranca sin
-  migraciones, la primera será una `V1__baseline.sql` vacía.
+- **`persistence`:** sin `src/main/resources/db/migration/` todavía; Flyway arranca sin
+  migraciones (solo avisa), y la carpeta llega con la primera migración de una feature.
 - **`domain`, `application` y `security`:** solo `package-info.java`.
 - Se borra el `src/` del módulo único. `mvnw`, `.mvn/wrapper`, `.gitattributes` y
   `.gitignore` se quedan. Todavía sin código de negocio.
