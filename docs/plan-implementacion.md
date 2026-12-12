@@ -1,6 +1,6 @@
 # Plan de implementación: backend de la prueba PRT-232 (e-commerce)
 
-Última actualización: 2026-12-11.
+Última actualización: 2026-12-12.
 
 ## Contexto
 
@@ -13,8 +13,8 @@ Estado:
 - **Hecho:** la arquitectura está acordada y documentada en los ADR 0001–0007
   (`docs/adr/`). Los ADR mandan: si este plan y un ADR difieren, vale el ADR.
 - **Pendiente:**
-  - `backend/` todavía es el esqueleto de un solo módulo que generó Spring Initializr
-    (Boot 4.2.0, Java 21); hay que reestructurarlo.
+  - `backend/` solo contiene el Maven Wrapper: el esqueleto de Spring Initializr se eliminó
+    y la estructura multimódulo se construye desde cero (paso 1).
   - `frontend/` es el esqueleto de Angular 22, sin tocar.
 
 ## Arquitectura acordada
@@ -159,14 +159,14 @@ Monolito modular hexagonal, con un módulo Maven por capa.
 
 ## Próximos pasos
 
-### 1. Reestructurar `backend/` en módulos (ADR 0001, 0002 y 0007)
+### 1. Construir `backend/` en módulos (ADR 0001, 0002 y 0007)
 
 Se hace en dos pasos con commits separados: si algo falla, se sabe si fue la estructura o el
 análisis de nulabilidad.
 
 #### 1a. Estructura
 
-- **`backend/pom.xml` pasa a ser un agregador**:
+- **`backend/pom.xml` se crea como agregador**:
   - `packaging pom`, padre `spring-boot-starter-parent` 4.2.0 y Java 21;
   - `<modules>`: `domain`, `application`, `persistence`, `security`, `composition`, `http`;
   - `dependencyManagement` (como `Directory.Packages.props`) para los seis módulos y
@@ -188,11 +188,11 @@ análisis de nulabilidad.
   - El driver de PostgreSQL y Flyway van en `persistence`, que es quien conoce la base de
     datos. Como son `runtime`, llegan a `http` al ejecutar pero no al compilar.
 - **`http`:**
-  - `com.ecommerce.http.EcommerceApplication` con `@SpringBootApplication` (sustituye a
-    `BackendApplication`);
+  - `com.ecommerce.http.EcommerceApplication` con `@SpringBootApplication`, escrita
+    desde cero;
   - `application.properties` (`spring.application.name=ecommerce`);
   - en pruebas: `EcommerceApplicationTests` (`contextLoads`), `TestEcommerceApplication` y
-    `TestcontainersConfiguration`, que usa `postgres:18-alpine` en lugar de `postgres:latest`;
+    `TestcontainersConfiguration`, que usa `postgres:18-alpine`;
   - es el único módulo con `spring-boot-maven-plugin`.
 - **`composition`:**
   - `PersistenceConfiguration`, con `@EnableJpaRepositories` y `@EntityScan` sobre
