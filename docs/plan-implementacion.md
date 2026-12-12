@@ -1,0 +1,252 @@
+# Plan de implementación: backend de la prueba PRT-232 (e-commerce)
+
+Última actualización: 2026-12-11.
+
+## Contexto
+
+Thomas Greg & Sons envió tres pruebas para el cargo de arquitecto de software. PRT-232 pide un
+e-commerce con backend Spring Boot, frontend en TypeScript y PostgreSQL. Los enunciados en PDF
+están fuera del repositorio, en `../documentacion/`, porque son confidenciales.
+
+Estado:
+
+- **Hecho:** la arquitectura está acordada y documentada en los ADR 0001–0007
+  (`docs/adr/`). Los ADR mandan: si este plan y un ADR difieren, vale el ADR.
+- **Pendiente:**
+  - `backend/` todavía es el esqueleto de un solo módulo que generó Spring Initializr
+    (Boot 4.2.0, Java 21); hay que reestructurarlo.
+  - `frontend/` es el esqueleto de Angular 22, sin tocar.
+
+## Arquitectura acordada
+
+### 1. Módulos por capa y features por paquete
+
+Monolito modular hexagonal, con un módulo Maven por capa.
+
+- **Paquetes:** `com.ecommerce.<capa>.<feature>`, con un paquete raíz propio por módulo.
+- **Features:** `identity`, `catalog`, `inventory`, `ordering`, `reporting` y `audit`.
+
+| Módulo | Contenido | Depende de |
+|---|---|---|
+| `domain` | Agregados, políticas, servicios de dominio, puertos de repositorio y de lectura, paginación, errores de dominio y utilidades de validación | solo JSpecify (`provided`) |
+| `application` | Comandos, consultas, handlers, resultados, puertos técnicos, errores de aplicación | `domain`, `spring-tx` |
+| `persistence` | Entidades JPA, mapeadores, adaptadores de repositorio y de lectura, Flyway | solo `domain` |
+| `security` | Adaptadores técnicos: `PasswordHasher` (BCrypt), `TokenIssuer` y decodificador JWT | `application`, `spring-security-crypto`, `spring-security-oauth2-jose` |
+| `composition` | Librería de enlace, sin protocolo: crea todos los beans | todos los anteriores |
+| `http` | **Ejecutable:** `@SpringBootApplication`, controladores, DTO de request, `problem+json`, Spring Security | compilación: `application` y `domain`; ejecución: `composition` |
+
+- **Sin módulo `kernel`** (ADR 0001): `domain` no depende de nada salvo JSpecify (solo
+  anotaciones, en compilación). El código compartido de cada capa va en `com.ecommerce.<capa>.shared`.
+- **`http` y el dominio** (ADR 0001, guía de revisión, no regla de compilación): `http` puede
+  usar enums e identificadores del dominio; nunca agregados, servicios de dominio ni puertos de
+  repositorio.
+- Un protocolo futuro (SOAP, gRPC, un *worker*) sería otro módulo ejecutable con la misma
+  forma, y reutilizaría `composition` sin duplicar el enlace.
+- **Reglas entre features**, por convención y revisión:
+  - una feature usa otra solo a través de sus puertos o handlers;
+  - no hay ciclos entre features.
+- **Sin ArchUnit:** la prueba no lo exige.
+
+### 2. Cómo se limitan las dependencias transitivas
+
+- **`composition` con `<scope>runtime</scope>` en `http`:** se empaqueta y se ejecuta, pero no
+  está en el classpath de compilación.
+- **Auto-configuración:** `composition` registra sus clases `@AutoConfiguration` en
+  `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`. `http`
+  nunca la menciona en su código.
+- **Reglas de alcance (ADR 0001):** `compile` solo para lo que el código importa; `runtime` para
+  lo que solo se usa al ejecutar; `http` nunca declara `persistence` ni `composition` como
+  `compile`; `test` para las pruebas. Sin plugins de análisis de dependencias: el control es el
+  error de compilación entre nuestros módulos.
+- **Librerías de terceros (buena práctica):** `domain` solo JSpecify, `application` solo
+  `spring-tx`; ningún starter en los módulos internos.
+- **Package-private por defecto:** solo es `public` lo que otra feature u otro módulo usa.
+
+### 3. Inyección de dependencias: puertos e implementaciones
+
+- **Puertos (interfaces):**
+  - los repositorios, los servicios de dominio y los puertos de lectura, en `domain`;
+  - los técnicos (`PasswordHasher`, `TokenIssuer`), en `application`.
+- **Implementaciones:**
+  - de los servicios de dominio puros, en `domain`;
+  - de los repositorios, en `persistence`;
+  - de los adaptadores técnicos, en `security` (ADR 0002). `composition` expone también el
+    `JwtDecoder`, así que `http` activa el resource server sin conocer `security` y la clave
+    JWT vive en un único sitio.
+- **Consumidores:** reciben sus dependencias por constructor, tipadas por el puerto.
+  Importar una implementación no compila, porque no está en su classpath.
+- **Enlace, solo en `composition`:** un `@AutoConfiguration` por feature, con `@Bean` que
+  crean la implementación y declaran el **puerto** como tipo de retorno. Spring inyecta por
+  tipo.
+- **Sin estereotipos** (`@Service`, `@Component`, `@Repository`) en `domain`, `application` ni
+  `persistence`. Solo se escanean las interfaces de Spring Data (`@EnableJpaRepositories`,
+  `@EntityScan`) y los controladores de `http`.
+- **Varias implementaciones de un puerto:** se elige en `composition` con
+  `@ConditionalOnProperty` o `@Profile`.
+- **Pruebas:** los handlers y servicios se prueban con implementaciones falsas de los puertos,
+  sin contexto de Spring.
+
+### 4. Capa de aplicación: comandos y consultas sin bus
+
+- Comandos y consultas como `record`.
+- Un handler por caso de uso, con un método `handle(...)`:
+  - **sin interfaz**, y no `final` para que Spring pueda envolverlo;
+  - creado con `@Bean` en `composition` y devuelve un resultado (`ProductResult`);
+  - sin bus ni mediador. No es CQRS completo.
+- Los controladores inyectan los handlers y solo mapean el request a un comando. El resultado
+  es el cuerpo de la respuesta tal cual (ADR 0003): sin tipos `XxxResponse`, sin anotaciones
+  de Jackson en `domain` ni `application`; `http` registra los serializadores de los objetos
+  de valor (`ProductId` como texto). Los requests sí tienen DTO propios en `http`.
+- **Quién hace la petición:** el controlador saca el id del usuario del JWT y lo pasa en el
+  comando o la consulta (`UserId requestedBy`). `application` nunca lee el contexto de
+  seguridad. Los roles los comprueba la cadena de filtros; la propiedad de un recurso, el
+  handler (403).
+- **Transacciones:** `@Transactional` en los comandos, `readOnly = true` en las consultas.
+- **Validación:** la forma, con `@Valid` en `http`; los obligatorios, en los constructores
+  compactos de los comandos; las invariantes, en el dominio.
+- **Errores:**
+  - los errores de dominio (400, 422) viven en `domain`; los de no encontrado, conflicto y
+    autenticación (404, 409, 401, 403), en `application`;
+  - un `@RestControllerAdvice` en `http` los traduce a `problem+json`. También traduce
+    `OptimisticLockingFailureException` a 409: salta al hacer commit, en el proxy
+    transaccional, después de que el handler haya devuelto, así que el handler no puede
+    capturarla;
+  - los 401 y 403 de la cadena de filtros no pasan por el advice: un
+    `AuthenticationEntryPoint` y un `AccessDeniedHandler` escriben el mismo `problem+json`;
+  - un error inesperado responde 500 con un mensaje genérico, y el detalle va solo al log.
+
+### 5. Modelo de dominio separado del modelo de datos
+
+- **Agregados:** constructor privado.
+  - `create(...)` normaliza y valida.
+  - `reconstitute(...)` rehidrata sin validar; solo lo usan los mapeadores.
+- **Identificadores:** los genera el dominio en `create` (`ProductId.newId()`), UUID v4. En
+  un proyecto real, v7 (ADR 0004).
+- **Mapeadores:** escritos a mano, sin estado, uno por agregado en `persistence`
+  (`toDomain` / `toEntity`), cada uno con su prueba de ida y vuelta.
+- **Al actualizar:** se carga la entidad gestionada y se le copian los cambios. Así se
+  conserva `@Version`, que detecta ediciones concurrentes (409).
+- **Stock** (ADR 0004): tabla propia `inventory_item`, modificada solo con UPDATE condicional
+  atómico (`stock = stock - :qty WHERE stock >= :qty`) a través de `StockRepository`. Sin
+  filas afectadas → stock insuficiente (422).
+- Las entidades JPA nunca salen de `persistence`.
+
+### 6. Reportes y búsqueda con puertos de lectura
+
+- Puertos de lectura en `domain` (`SalesReportReader`, `ProductSearchReader`), porque
+  `persistence` solo depende de `domain` (ADR 0005).
+- Devuelven modelos de lectura (`record` sin comportamiento); los handlers los convierten en
+  resultados.
+- Paginación propia en `domain.shared`, sin Spring Data.
+- `persistence` los implementa con consultas de proyección, que filtran, paginan y ordenan en
+  la base de datos.
+
+### 7. Datos ausentes, `Optional` y cero
+
+- La ausencia es `null` en todas las capas.
+- El texto en blanco se normaliza a `null`.
+- Los números opcionales usan tipos envoltorio (`Integer`, `BigDecimal`…), no primitivos.
+- Sin `DEFAULT ''` ni `DEFAULT 0` en las migraciones.
+- El JSON incluye `null` explícito.
+- El `0` solo aparece si lo produce una regla de negocio, por ejemplo stock agotado. Nunca es
+  valor inicial ni de relleno.
+- `Optional<T>` solo como retorno de búsquedas que pueden no encontrar nada. Las colecciones
+  vacías son resultados reales.
+- JSpecify (ADR 0006): `@NullMarked` por paquete y `@Nullable` en los opcionales. NullAway
+  convierte en error de compilación un `null` sin comprobar.
+- Las validaciones en ejecución se mantienen: `create(...)`, constructores compactos de los
+  comandos y `@NotNull` en los DTO de request.
+
+## Próximos pasos
+
+### 1. Reestructurar `backend/` en módulos (ADR 0001, 0002 y 0007)
+
+- **`backend/pom.xml` pasa a ser un agregador:**
+  - `packaging pom`, padre `spring-boot-starter-parent` 4.2.0 y Java 21;
+  - `dependencyManagement` para los módulos internos y JSpecify;
+  - en `pluginManagement`, `maven-compiler-plugin` con Error Prone + NullAway
+    (`annotationProcessorPaths`, `-XDcompilePolicy=simple`, `-Xplugin:ErrorProne`,
+    `-XepOpt:NullAway:OnlyNullMarked=true`, `-XepOpt:NullAway:JSpecifyMode=true`,
+    `-XepOpt:NullAway:ExcludedClassAnnotations=jakarta.persistence.Entity`);
+  - `.mvn/jvm.config` con los `--add-exports`/`--add-opens` que Error Prone exige;
+  - las versiones de JSpecify, Error Prone y NullAway se toman de Maven Central al
+    implementar.
+- **Módulos:** `domain`, `application`, `persistence`, `security`, `composition` y `http`
+  (`security` vacío hasta construir `identity`).
+  - Cada uno con su `pom.xml`, su paquete raíz `com.ecommerce.<capa>`, JSpecify como
+    `provided` y un `package-info.java` con `@NullMarked`.
+  - Las dependencias son las de la tabla de §1, con las reglas de alcance de §2.
+  - `http` declara `composition` con `<scope>runtime</scope>`.
+- **`http`:**
+  - `EcommerceApplication` (antes `src/main/java/com/ecommerce/BackendApplication.java`);
+  - `application.properties`;
+  - la configuración de Testcontainers de las pruebas (con `postgres:18-alpine` en lugar de
+    `postgres:latest`);
+  - es el único módulo con `spring-boot-maven-plugin`.
+- **`composition`:**
+  - `PersistenceConfiguration`, con `@EnableJpaRepositories` y `@EntityScan`, ordenada con
+    `@AutoConfiguration(before = …)` antes de la auto-configuración de JPA de Boot (ADR 0002);
+  - un `@AutoConfiguration` vacío por feature;
+  - el archivo `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`.
+- Todavía sin código de negocio. Se borra el `src/` del módulo único.
+
+**Verificación:**
+
+- `cd backend && ./mvnw -B verify`: compilan todos los módulos y `contextLoads` pasa con
+  PostgreSQL en Testcontainers. Eso confirma que `composition` se carga desde el classpath de
+  ejecución.
+- `./mvnw -pl http -am dependency:tree -Dscope=compile`: en el árbol de `http` no aparecen
+  `persistence`, `security` ni `composition`.
+- Pruebas negativas, temporales y revertidas; en todas la compilación debe fallar:
+  - en `http`, importar una clase de `com.ecommerce.persistence`, `com.ecommerce.security` o
+    `com.ecommerce.composition`;
+  - en `application`, importar una clase de `com.ecommerce.persistence`;
+  - en `persistence`, importar una clase de `com.ecommerce.application`;
+  - en `domain`, importar una clase de `com.ecommerce.application`;
+  - en cualquier módulo, desreferenciar un parámetro `@Nullable` sin comprobarlo (NullAway).
+
+### 2. Entorno y calidad
+
+- `compose.yaml` con PostgreSQL 18, credenciales en `.env` (no versionado) y `.env.example`.
+- CI en GitHub Actions: `./mvnw verify` para el backend; `npm ci`, pruebas y compilación para
+  el frontend.
+- `README.md`: stack, cómo arrancar y cómo probar.
+- `docs/requirements.md`: alcance y supuestos de las reglas de descuento (ver abajo).
+
+### 3. Features, en este orden
+
+1. `identity`: registro, login con JWT, gestión de usuarios y roles `ADMIN` / `CUSTOMER`.
+2. `catalog`: CRUD de productos y búsqueda por varios criterios (ADR 0005).
+3. `inventory`: stock en tabla propia con UPDATE condicional atómico; líneas de la orden
+   ordenadas por `product_id`; prueba de concurrencia con Testcontainers (N pedidos contra
+   stock 1 → 1 éxito, N−1 errores 422, stock final 0).
+4. `ordering`: órdenes y política de descuentos.
+5. `reporting`: productos activos, top 5 más vendidos y top 5 de clientes frecuentes (ADR 0005).
+6. `audit`: trazabilidad de cambios. Mecanismo por decidir; candidato: Hibernate Envers más un
+   registro de inicios de sesión.
+
+Cada feature lleva pruebas unitarias de dominio y de handlers con puertos falsos, y pruebas de
+los mapeadores.
+
+### 4. Frontend Angular
+
+Login, gestión de usuarios, CRUD de productos, inventario y órdenes, búsqueda y reportes.
+
+### 5. Entrega
+
+Enlace al repositorio con la base de datos (migraciones de Flyway y datos de ejemplo), más un
+video del sistema funcionando.
+
+## Decisiones pendientes
+
+- **Reglas de descuento.** Supuestos propuestos, por confirmar:
+  - Los descuentos se suman sobre el subtotal, con un máximo del 65 %.
+  - Un «pedido aleatorio» es uno en el que el sistema elige los productos y las cantidades.
+  - Un cliente frecuente es el que tiene al menos N órdenes en los últimos D días; N y D son
+    configurables.
+  - Todos los descuentos exigen que la orden esté dentro del rango de tiempo.
+- **Auditoría:** mecanismo (Envers o tabla propia).
+- **Restricciones de negocio en la base de datos** (se deciden al construir cada feature, no
+  bloquean la estructura base): por ejemplo, `CHECK (stock >= 0)` en `inventory_item`.
+- **Plazo y formato de entrega:** preguntárselo al contacto de la empresa.
+- **Repositorio:** si puede ser público o debe ser privado con acceso para la empresa.
