@@ -11,16 +11,19 @@ están fuera del repositorio, en `../documentacion/`, porque son confidenciales.
 Estado:
 
 - **Hecho:**
-  - la arquitectura está acordada y documentada en los ADR 0001–0008 (`docs/adr/`). Los ADR
+  - la arquitectura está acordada y documentada en los ADR 0001–0009 (`docs/adr/`). Los ADR
     mandan: si este plan y un ADR difieren, vale el ADR;
   - paso 1a: los seis módulos Maven compilan y `contextLoads` pasa, sin código de negocio;
   - paso 1b: Error Prone + NullAway; un `null` sin comprobar en un paquete `@NullMarked` no
     compila;
   - paso 2, contenedores (ADR 0008): Dockerfiles del backend y del frontend, y `compose.yaml`
     con nginx como proxy de `/api`;
-  - paso 2, CI: GitHub Actions y Dependabot.
+  - paso 2, CI: GitHub Actions y Dependabot;
+  - decisiones de negocio: descuentos sumados, auditoría con tabla propia (ADR 0009) y
+    `CHECK` en la base de datos (`docs/requirements.md`);
+  - paso 2 completo, con el `README.md`.
 - **Pendiente:**
-  - paso 2: `README.md` y `docs/requirements.md`;
+  - paso 3: las features, empezando por `identity`;
   - `frontend/` es el esqueleto de Angular 22, más el proxy de `/api` para `ng serve`.
 
 ## Arquitectura acordada
@@ -261,8 +264,10 @@ revierte: desreferenciar un parámetro `@Nullable` sin comprobarlo debe fallar a
 
   Las actions van fijadas por SHA, con permisos de solo lectura. `.github/dependabot.yml`
   propone cada semana actualizaciones agrupadas de actions, Maven, npm, Docker y compose.
-- `README.md`: stack, cómo arrancar y cómo probar.
-- `docs/requirements.md`: alcance y supuestos de las reglas de descuento (ver abajo).
+- ~~`README.md`~~ Hecho: stack, arquitectura, cómo arrancar, cómo desarrollar y probar, CI y
+  enlaces a la documentación.
+- ~~`docs/requirements.md`~~ Hecho: alcance, supuestos de las reglas de descuento e
+  integridad de los datos.
 
 ### 3. Features, en este orden
 
@@ -276,8 +281,11 @@ revierte: desreferenciar un parámetro `@Nullable` sin comprobarlo debe fallar a
    stock 1 → 1 éxito, N−1 errores 422, stock final 0).
 4. `ordering`: órdenes y política de descuentos.
 5. `reporting`: productos activos, top 5 más vendidos y top 5 de clientes frecuentes (ADR 0005).
-6. `audit`: trazabilidad de cambios. Mecanismo por decidir; candidato: Hibernate Envers más un
-   registro de inicios de sesión.
+6. `audit` (ADR 0009): puerto `AuditLog` en `domain`, tabla `audit_entry` de solo
+   inserciones y consulta paginada para `ADMIN`. Cada handler de comando registra su acción en
+   la misma transacción desde la feature en que se crea; esta feature añade la consulta. El
+   puerto y la tabla se crean con `identity`, la primera feature que audita (registro y
+   login).
 
 Cada feature lleva pruebas unitarias de dominio y de handlers con puertos falsos, y pruebas de
 los mapeadores.
@@ -294,14 +302,10 @@ video del sistema funcionando.
 
 ## Decisiones pendientes
 
-- **Reglas de descuento.** Supuestos propuestos, por confirmar:
-  - Los descuentos se suman sobre el subtotal, con un máximo del 65 %.
-  - Un «pedido aleatorio» es uno en el que el sistema elige los productos y las cantidades.
-  - Un cliente frecuente es el que tiene al menos N órdenes en los últimos D días; N y D son
-    configurables.
-  - Todos los descuentos exigen que la orden esté dentro del rango de tiempo.
-- **Auditoría:** mecanismo (Envers o tabla propia).
-- **Restricciones de negocio en la base de datos** (se deciden al construir cada feature, no
-  bloquean la estructura base): por ejemplo, `CHECK (stock >= 0)` en `inventory_item`.
+- **Reglas de descuento:** se suman, 10 % + 50 % + 5 % (`docs/requirements.md`). Faltan los
+  valores por defecto de N, D y el rango de fechas, al implementar `ordering`.
+- ~~**Auditoría**~~: tabla propia a través de un puerto (ADR 0009).
+- ~~**Restricciones en la base de datos**~~: `CHECK` para las invariantes simples, además
+  del dominio; cada migración las declara con su tabla (`docs/requirements.md`).
 - **Plazo y formato de entrega:** preguntárselo al contacto de la empresa.
 - **Repositorio:** si puede ser público o debe ser privado con acceso para la empresa.
