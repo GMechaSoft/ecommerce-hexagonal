@@ -2,6 +2,9 @@
 
 # Build stage: compile the reactor and extract the executable jar into layers.
 FROM eclipse-temurin:21-jdk-alpine AS build
+# GNU wget instead of the BusyBox applet: mvnw downloads Maven with wget, and Maven
+# Central answered the BusyBox client with HTTP 429 on GitHub-hosted runners.
+RUN apk add --no-cache wget
 WORKDIR /workspace
 COPY . .
 # Tests need Docker (Testcontainers), so they run in CI, not inside the image build.
