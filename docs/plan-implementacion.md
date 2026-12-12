@@ -17,9 +17,10 @@ Estado:
   - paso 1b: Error Prone + NullAway; un `null` sin comprobar en un paquete `@NullMarked` no
     compila;
   - paso 2, contenedores (ADR 0008): Dockerfiles del backend y del frontend, y `compose.yaml`
-    con nginx como proxy de `/api`.
+    con nginx como proxy de `/api`;
+  - paso 2, CI: GitHub Actions y Dependabot.
 - **Pendiente:**
-  - paso 2: CI, `README.md` y `docs/requirements.md`;
+  - paso 2: `README.md` y `docs/requirements.md`;
   - `frontend/` es el esqueleto de Angular 22, más el proxy de `/api` para `ng serve`.
 
 ## Arquitectura acordada
@@ -252,8 +253,14 @@ revierte: desreferenciar un parámetro `@Nullable` sin comprobarlo debe fallar a
 
 - ~~`compose.yaml` con PostgreSQL 18, credenciales en `.env` (no versionado) y
   `.env.example`.~~ Hecho, junto con los Dockerfiles del backend y del frontend (ADR 0008).
-- CI en GitHub Actions: `./mvnw verify` para el backend; `npm ci`, pruebas y compilación para
-  el frontend.
+- ~~CI en GitHub Actions~~ Hecho: `.github/workflows/ci.yml` corre en los PR a `main` y en
+  los push a `main`, con tres jobs en paralelo:
+  - `backend`: `./mvnw -B -ntp verify` (Error Prone + NullAway y pruebas con Testcontainers);
+  - `frontend`: `npm ci`, `prettier --check src`, pruebas y compilación;
+  - `images`: construye las dos imágenes Docker sin publicarlas.
+
+  Las actions van fijadas por SHA, con permisos de solo lectura. `.github/dependabot.yml`
+  propone cada semana actualizaciones agrupadas de actions, Maven, npm, Docker y compose.
 - `README.md`: stack, cómo arrancar y cómo probar.
 - `docs/requirements.md`: alcance y supuestos de las reglas de descuento (ver abajo).
 
