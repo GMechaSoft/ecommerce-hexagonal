@@ -11,14 +11,16 @@ están fuera del repositorio, en `../documentacion/`, porque son confidenciales.
 Estado:
 
 - **Hecho:**
-  - la arquitectura está acordada y documentada en los ADR 0001–0007 (`docs/adr/`). Los ADR
+  - la arquitectura está acordada y documentada en los ADR 0001–0008 (`docs/adr/`). Los ADR
     mandan: si este plan y un ADR difieren, vale el ADR;
   - paso 1a: los seis módulos Maven compilan y `contextLoads` pasa, sin código de negocio;
   - paso 1b: Error Prone + NullAway; un `null` sin comprobar en un paquete `@NullMarked` no
-    compila.
+    compila;
+  - paso 2, contenedores (ADR 0008): Dockerfiles del backend y del frontend, y `compose.yaml`
+    con nginx como proxy de `/api`.
 - **Pendiente:**
-  - paso 2: entorno y calidad;
-  - `frontend/` es el esqueleto de Angular 22, sin tocar.
+  - paso 2: CI, `README.md` y `docs/requirements.md`;
+  - `frontend/` es el esqueleto de Angular 22, más el proxy de `/api` para `ng serve`.
 
 ## Arquitectura acordada
 
@@ -248,7 +250,8 @@ revierte: desreferenciar un parámetro `@Nullable` sin comprobarlo debe fallar a
 
 ### 2. Entorno y calidad
 
-- `compose.yaml` con PostgreSQL 18, credenciales en `.env` (no versionado) y `.env.example`.
+- ~~`compose.yaml` con PostgreSQL 18, credenciales en `.env` (no versionado) y
+  `.env.example`.~~ Hecho, junto con los Dockerfiles del backend y del frontend (ADR 0008).
 - CI en GitHub Actions: `./mvnw verify` para el backend; `npm ci`, pruebas y compilación para
   el frontend.
 - `README.md`: stack, cómo arrancar y cómo probar.
@@ -257,6 +260,9 @@ revierte: desreferenciar un parámetro `@Nullable` sin comprobarlo debe fallar a
 ### 3. Features, en este orden
 
 1. `identity`: registro, login con JWT, gestión de usuarios y roles `ADMIN` / `CUSTOMER`.
+   La configuración de seguridad incluye la propiedad `app.cors.allowed-origins`, vacía por
+   defecto (ADR 0008), y decide si `/actuator/health` es público para el *healthcheck* del
+   backend en compose.
 2. `catalog`: CRUD de productos y búsqueda por varios criterios (ADR 0005).
 3. `inventory`: stock en tabla propia con UPDATE condicional atómico; líneas de la orden
    ordenadas por `product_id`; prueba de concurrencia con Testcontainers (N pedidos contra
@@ -272,6 +278,7 @@ los mapeadores.
 ### 4. Frontend Angular
 
 Login, gestión de usuarios, CRUD de productos, inventario y órdenes, búsqueda y reportes.
+La URL base de la API sale de la configuración por entorno (`/api` con el proxy; ADR 0008).
 
 ### 5. Entrega
 

@@ -9,6 +9,7 @@
 | [0005](0005-puertos-de-lectura-para-reportes-y-busqueda.md) | Puertos de lectura para reportes y búsqueda | Aceptado |
 | [0006](0006-ausencia-null-optional-y-cero.md) | Ausencia: null, Optional y cero | Aceptado |
 | [0007](0007-inyeccion-de-dependencias-por-puertos.md) | Inyección de dependencias a través de puertos | Aceptado |
+| [0008](0008-contenedores-y-acceso-del-frontend-a-la-api.md) | Contenedores y acceso del frontend a la API | Aceptado |
 
 Los registros nuevos parten de [la plantilla](plantilla.md).
 
