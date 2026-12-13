@@ -14,9 +14,50 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Path filtering lives in the jobs, not in the triggers: backend, frontend and images are
+# required checks on main, and a workflow skipped by a trigger filter never reports them,
+# which would block the pull request. A job skipped by its `if` counts as passed.
 jobs:
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+    steps:
+      - if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      # Pull requests run only what their changes touch; pushes to main and manual runs
+      # check everything. A change to the workflows themselves also runs everything.
+      - id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT_NAME" != pull_request ]; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+            echo "frontend=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed_files=$(git diff --name-only "$BASE_SHA...$HEAD_SHA")
+          printf 'Changed files:\n%s\n' "$changed_files"
+          touches() {
+            if printf '%s\n' "$changed_files" | grep -qE "$1"; then echo true; else echo false; fi
+          }
+          workflows='^\.github/workflows/'
+          echo "backend=$(touches "^backend/|$workflows")" >> "$GITHUB_OUTPUT"
+          echo "frontend=$(touches "^frontend/|$workflows")" >> "$GITHUB_OUTPUT"
+
   backend:
     name: backend
+    needs: changes
+    # Runs when the backend changed, and also when change detection itself failed, so that a
+    # broken filter never turns into a skipped (and therefore passing) required check.
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.backend == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -42,6 +83,8 @@ jobs:
 
   frontend:
     name: frontend
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.frontend == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -61,13 +104,21 @@ jobs:
 
   images:
     name: images
+    needs: changes
+    # One job builds both images, so the required check keeps its name; each build step
+    # runs only for the side that changed.
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.backend == 'true' || needs.changes.outputs.frontend == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      BUILD_BACKEND: ${{ needs.changes.result != 'success' || needs.changes.outputs.backend == 'true' }}
+      BUILD_FRONTEND: ${{ needs.changes.result != 'success' || needs.changes.outputs.frontend == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       # Builds validate the Dockerfiles (ADR 0008); nothing is published.
       - name: Build backend image
+        if: env.BUILD_BACKEND == 'true'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: backend
@@ -75,6 +126,7 @@ jobs:
           cache-from: type=gha,scope=backend
           cache-to: type=gha,mode=max,scope=backend
       - name: Build frontend image
+        if: env.BUILD_FRONTEND == 'true'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: frontend

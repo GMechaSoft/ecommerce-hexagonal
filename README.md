@@ -109,6 +109,9 @@ cada push a `main`, con tres jobs en paralelo:
 - `frontend`: instalación, formato, pruebas y build;
 - `images`: construcción de las dos imágenes Docker, sin publicarlas.
 
+En los PR solo corre lo que el cambio toca: un cambio en `backend/` no ejecuta el job del
+frontend, y un PR solo de documentación no ejecuta ninguno. Los push a `main` lo ejecutan todo.
+
 `main` está protegida: los cambios entran por PR con los tres checks en verde. Dependabot
 propone cada semana las actualizaciones de dependencias, actions e imágenes base.
 

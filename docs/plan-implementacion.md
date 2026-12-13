@@ -262,6 +262,10 @@ revierte: desreferenciar un parámetro `@Nullable` sin comprobarlo debe fallar a
   - `frontend`: `npm ci`, `prettier --check src`, pruebas y compilación;
   - `images`: construye las dos imágenes Docker sin publicarlas.
 
+  En los PR, un job `changes` compara la rama con `main` y cada job corre solo si su parte
+  cambió (`backend/`, `frontend/`; `.github/workflows/` activa todos). El filtro va en los
+  `if:` de los jobs para que los checks obligatorios se den por superados al saltarse.
+
   Las actions van fijadas por SHA, con permisos de solo lectura. `.github/dependabot.yml`
   propone cada semana actualizaciones agrupadas de actions, Maven, npm, Docker y compose.
 - ~~`README.md`~~ Hecho: stack, arquitectura, cómo arrancar, cómo desarrollar y probar, CI y
