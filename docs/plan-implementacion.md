@@ -305,6 +305,103 @@ los mapeadores.
 Login, gestión de usuarios, CRUD de productos, inventario y órdenes, búsqueda y reportes.
 La URL base de la API sale de la configuración por entorno (`/api` con el proxy; ADR 0008).
 
+#### Estructura
+
+Carpetas por feature, igual que los paquetes del backend:
+
+```
+src/app/
+  core/          # singletons: auth (session, guards, interceptors), API config, layout
+  shared/        # reusable UI pieces and types without a feature of their own
+  features/
+    auth/        # login, register
+    users/       # user management (ADMIN)
+    catalog/     # product CRUD and search
+    inventory/
+    orders/
+    reports/
+  app.routes.ts  # one lazy-loaded route per feature
+```
+
+- `core` no depende de `features`, y una feature no importa nada de otra: lo que dos features
+  compartan pasa a `shared`.
+- Cada feature expone un `xxx.routes.ts` que `app.routes.ts` carga con `loadChildren`, así
+  que cada una se descarga como un bloque aparte.
+- Dentro de una feature: páginas (componentes enrutados), componentes de presentación, un
+  servicio de API y los modelos.
+
+#### Componentes y estado
+
+- **Componentes standalone**, sin `NgModule`, con `ChangeDetectionStrategy.OnPush` y
+  detección de cambios sin Zone.js (por defecto en Angular 22).
+- **Estado con signals:** cada feature guarda su estado en un servicio con signals
+  (`signal`, `computed`). No se usa NgRx ni otra librería de estado: el estado compartido es
+  la sesión y nada más.
+- Las páginas obtienen los datos del servicio y los pasan a los componentes de presentación
+  con `input()`; estos devuelven eventos con `output()` y no llaman a la API.
+- **Formularios reactivos tipados**, con validaciones que repiten las de los DTO de request
+  del backend (obligatorios, longitudes máximas) para avisar antes de enviar. Quien manda
+  sigue siendo el backend.
+
+#### Acceso a la API
+
+- `provideHttpClient(withInterceptors([...]))` con interceptores funcionales:
+  - `authInterceptor`: añade `Authorization: Bearer <token>` a las peticiones a la API;
+  - `errorInterceptor`: con un 401 cierra la sesión y lleva al login.
+- La URL base es un `InjectionToken` (`API_BASE_URL`) que se rellena desde
+  `environment.ts`: `/api` en todos los entornos actuales (proxy de `ng serve` y nginx). Para
+  separar orígenes basta con cambiar el entorno (ADR 0008).
+- Un servicio de API por feature, que devuelve `Observable` con los tipos del backend.
+- **Modelos:** interfaces de TypeScript que reflejan los resultados de los handlers
+  (`UserResult`, `LoginResult`…). Los identificadores son `string` (UUID) y las fechas, cadenas
+  ISO-8601. Siguiendo el ADR 0006, un dato ausente es `field: T | null`, no un campo opcional
+  `field?: T`. El modo `strict` de TypeScript (activo por defecto desde la versión 6) lo hace
+  cumplir.
+- **Errores:** el backend responde `application/problem+json` (ADR 0003). Un tipo
+  `ProblemDetail` en `core` y una función que lo extrae del `HttpErrorResponse`; los
+  formularios muestran los errores por campo y el resto se muestran como un aviso.
+
+#### Autenticación y roles
+
+- El login devuelve `accessToken`, `expiresAt` y el usuario. Un `AuthSession` en `core` los
+  guarda en signals (`currentUser`, `isAuthenticated`, `role`).
+- **El token se guarda en `sessionStorage`:** resiste una recarga de la página y se borra al
+  cerrar la pestaña. No hay refresh token (el JWT dura una hora); al vencer `expiresAt` la
+  sesión se cierra y se vuelve al login.
+- Riesgo asumido: cualquier script que corra en la página puede leer `sessionStorage`. Se
+  mitiga con el saneado de plantillas de Angular (sin `bypassSecurityTrust*` ni
+  `innerHTML` con datos del usuario) y una cabecera `Content-Security-Policy`, que hay que
+  añadir a la configuración de nginx. La
+  alternativa, una cookie `HttpOnly`, obligaría a cambiar el backend y a protegerlo contra
+  CSRF; no compensa para el alcance de la prueba.
+- **Guards funcionales** (`CanMatchFn`): `authGuard` exige sesión y `roleGuard('ADMIN')`
+  restringe usuarios, catálogo, inventario y reportes. Ocultar menús y rutas es comodidad
+  para el usuario, no seguridad: el backend vuelve a comprobar el rol en cada petición.
+
+#### Interfaz
+
+- **Angular Material** para formularios, tablas, paginación y diálogos: el CRUD, la búsqueda
+  y los reportes son sobre todo tablas y formularios, y Material los da accesibles y
+  probados. Se importan solo los componentes usados, para respetar los presupuestos de
+  tamaño de `angular.json`.
+- Los textos de la interfaz van en español y escritos en las plantillas, sin i18n: la
+  aplicación tiene un solo idioma.
+
+#### Pruebas
+
+Vitest, como ya está configurado. Se prueban los servicios de API con
+`HttpTestingController`, los interceptores, los guards y `AuthSession`, y las páginas con
+lógica propia (formularios y validaciones). Los componentes de presentación simples no
+llevan prueba.
+
+#### Orden
+
+1. `core`: entorno y `API_BASE_URL`, `AuthSession`, interceptores, guards, layout con
+   navegación según el rol, el tipo `ProblemDetail` y la cabecera CSP en nginx.
+2. `features/auth`: login y registro, contra la API de `identity` que ya existe.
+3. `features/users`: listar, ver, crear con rol y activar o desactivar.
+4. El resto de features, cada una cuando su API exista en el backend.
+
 ### 5. Entrega
 
 Enlace al repositorio con la base de datos (migraciones de Flyway y datos de ejemplo), más un
