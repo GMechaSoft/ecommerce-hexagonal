@@ -22,13 +22,13 @@ Estado:
   - decisiones de negocio: descuentos sumados, auditoría con tabla propia (ADR 0009) y
     `CHECK` en la base de datos (`docs/requirements.md`);
   - paso 2 completo, con el `README.md`;
-  - paso 3, features del backend: `identity` (3.1), `catalog` (3.2) e `inventory` (3.3), con
-    las migraciones `V1` a `V3`;
+  - paso 3, features del backend: `identity` (3.1), `catalog` (3.2), `inventory` (3.3) y
+    `ordering` (3.4), con las migraciones `V1` a `V4`;
   - paso 4, decisiones del frontend: estructura, estado, sesión e interfaz (ADR 0010);
   - paso 4, frontend: `core` (sesión, interceptores, guards, layout y CSP) y `features/auth`
     (login y registro).
 - **Pendiente:**
-  - paso 3: `ordering` (3.4), `reporting` (3.5) y la consulta de `audit` (3.6);
+  - paso 3: `reporting` (3.5) y la consulta de `audit` (3.6);
   - paso 4: las demás features del frontend, empezando por `features/users`.
 
 ## Arquitectura acordada
@@ -297,8 +297,13 @@ revierte: desreferenciar un parámetro `@Nullable` sin comprobarlo debe fallar a
    para `ADMIN` (`docs/requirements.md`). `Quantity` (≥ 1) y `StockLevel` (0 a mil millones),
    según el ADR 0004. Migración `V3__inventory.sql`. Prueba de concurrencia con
    Testcontainers: N compras simultáneas contra stock 1 → 1 éxito, N−1 rechazos, stock final 0.
-4. `ordering`: órdenes y política de descuentos. Las líneas de la orden se descuentan en una
-   transacción y ordenadas por `product_id` (ADR 0004).
+4. ~~`ordering`~~ Hecho: órdenes manuales y aleatorias (el sistema elige productos y
+   cantidades), solo para `CUSTOMER`; consulta de las propias, o de todas para `ADMIN`. Las
+   líneas copian el precio del catálogo y se descuentan en una transacción, ordenadas por
+   `product_id` (ADR 0004). `DiscountPolicy` en el dominio, configurada con
+   `app.ordering.discounts.*` (`docs/requirements.md`). Órdenes inmutables, sin cancelación.
+   Migración `V4__ordering.sql` (`customer_order`, `order_line`, `order_discount`). Prueba de
+   concurrencia de la API: N órdenes simultáneas por la última unidad → 1 éxito.
 5. `reporting`: productos activos, top 5 más vendidos y top 5 de clientes frecuentes (ADR 0005).
 6. `audit` (ADR 0009): puerto `AuditLog` en `domain`, tabla `audit_entry` de solo
    inserciones y consulta paginada para `ADMIN`. Cada handler de comando registra su acción en
@@ -335,8 +340,8 @@ video del sistema funcionando.
 
 ## Decisiones pendientes
 
-- **Reglas de descuento:** se suman, 10 % + 50 % + 5 % (`docs/requirements.md`). Faltan los
-  valores por defecto de N, D y el rango de fechas, al implementar `ordering`.
+- ~~**Reglas de descuento**~~: se suman, 10 % + 50 % + 5 %, con los valores por defecto de N,
+  D y el rango de fechas en `docs/requirements.md`.
 - ~~**Auditoría**~~: tabla propia a través de un puerto (ADR 0009).
 - ~~**Restricciones en la base de datos**~~: `CHECK` para las invariantes simples, además
   del dominio; cada migración las declara con su tabla (`docs/requirements.md`).

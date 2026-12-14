@@ -3,6 +3,7 @@ package com.ecommerce.application.catalog;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.ecommerce.application.support.InMemoryProductRepository;
 import com.ecommerce.domain.catalog.Product;
 import com.ecommerce.domain.catalog.ProductSearchCriteria;
 import com.ecommerce.domain.catalog.ProductSearchReader;

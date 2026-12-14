@@ -1,4 +1,4 @@
-package com.ecommerce.application.catalog;
+package com.ecommerce.application.support;
 
 import com.ecommerce.domain.catalog.Product;
 import com.ecommerce.domain.catalog.ProductId;
@@ -8,12 +8,13 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
-final class InMemoryProductRepository implements ProductRepository {
+/** Fake of the product repository, shared by the catalog and ordering handler tests. */
+public final class InMemoryProductRepository implements ProductRepository {
 
     private final Map<ProductId, Product> products = new LinkedHashMap<>();
-    int saves;
+    public int saves;
 
-    Product add(Product product) {
+    public Product add(Product product) {
         products.put(product.id(), product);
         return product;
     }

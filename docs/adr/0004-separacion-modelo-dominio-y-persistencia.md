@@ -2,7 +2,8 @@
 
 - Estado: Aceptado
 - Fecha: 2026-12-12
-- Revisado: 2026-12-14 (tipos `Quantity` y `StockLevel`, y límite superior del stock)
+- Revisado: 2026-12-14 (tipos `Quantity` y `StockLevel`, límite superior del stock, y
+  órdenes inmutables)
 
 ## Contexto
 
@@ -76,7 +77,7 @@ Aplicado a los agregados previstos:
 |-------------------------|--------------------------------------|-----------------------------|
 | `User` (`identity`)     | datos, rol, estado                   | ninguna                     |
 | `Product` (`catalog`)   | nombre, precio, estado…              | ninguna                     |
-| `Order` (`ordering`)    | estado                               | líneas, inmutables          |
+| `Order` (`ordering`)    | no aplica: solo inserciones          | líneas y descuentos, inmutables |
 | Stock (`inventory`)     | no aplica: UPDATE atómico            | —                           |
 | Auditoría (`audit`)     | no aplica: solo inserciones          | —                           |
 - **Lectura:** el adaptador convierte cada entidad con `toDomain`, que llama a

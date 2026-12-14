@@ -77,6 +77,26 @@ El enunciado pide gestionar el inventario sin detallar las operaciones. Supuesto
 - **Auditoría:** cada ajuste registra el tipo, la cantidad y el stock resultante; el alta de
   un producto registra también su stock inicial.
 
+## Órdenes
+
+El enunciado pide crear órdenes con varias líneas y aplicar las reglas de descuento.
+Supuestos:
+
+- **Solo compra el `CUSTOMER`:** así los clientes frecuentes del reporte son clientes. Un
+  `CUSTOMER` ve solo sus órdenes; para otra orden recibe 404, no 403, para no revelar que
+  existe. Un `ADMIN` ve todas.
+- **Orden manual:** de 1 a 50 líneas, cada una con un producto distinto y de 1 a 1.000
+  unidades. Un producto inexistente o inactivo, o sin stock suficiente, rechaza la orden
+  entera (422) sin descontar nada.
+- **Orden aleatoria:** el sistema elige de 1 a 3 productos activos con stock y de 1 a 3
+  unidades de cada uno, nunca más de las que hay. Sin productos disponibles, 422.
+- **Precio:** cada línea copia el precio del catálogo en el momento de la compra; editar el
+  producto después no cambia la orden.
+- **Sin cancelación ni edición:** el enunciado no las pide. Una orden es inmutable una vez
+  creada.
+- **Auditoría:** cada orden registra `ORDER_PLACED` con el origen, el número de líneas, el
+  porcentaje de descuento y el total.
+
 ## Reglas de descuento
 
 ### Reglas
@@ -106,14 +126,35 @@ El enunciado pide gestionar el inventario sin detallar las operaciones. Supuesto
 - Los porcentajes, el rango de fechas, N y D son configuración
   (`@ConfigurationProperties`), no constantes en el código.
 
-### Por decidir al implementar `ordering`
+### Valores por defecto
 
-- Los valores por defecto de N, D y del rango de fechas.
+Se cambian con variables de entorno `APP_ORDERING_DISCOUNTS_*`; un valor inválido impide
+arrancar la aplicación.
+
+| Propiedad (`app.ordering.discounts.*`) | Valor por defecto | Significado |
+|---|---|---|
+| `promotion-start`, `promotion-end` | `2026-01-01`, `2027-12-31` | Rango de fechas, ambos días incluidos |
+| `zone` | `America/Bogota` | Zona horaria en que se lee el día de la orden |
+| `promotion-period-percentage` | `10` | Descuento por estar dentro del rango |
+| `random-order-percentage` | `50` | Descuento del pedido aleatorio |
+| `frequent-customer-percentage` | `5` | Descuento del cliente frecuente |
+| `frequent-customer-min-orders` | `3` | N |
+| `frequent-customer-days` | `30` | D |
+
+- Los porcentajes son enteros de `0` a `100` y su suma no puede pasar de `100`. Una regla
+  configurada en `0` no aparece en la orden.
+- **Cliente frecuente:** cuenta las órdenes previas del cliente en los últimos D días, sin la
+  que se está creando. Dos órdenes simultáneas del mismo cliente pueden no verse entre sí; se
+  acepta en lugar de bloquear al cliente.
+- **Redondeo:** el importe descontado es subtotal × porcentaje / 100, redondeado a dos
+  decimales con la mitad hacia arriba; el total es el subtotal menos ese importe.
+- Cada orden guarda las reglas que cumplió con su porcentaje, así que cambiar la
+  configuración no altera las órdenes anteriores.
 
 ## Integridad de los datos
 
 - Las invariantes simples se refuerzan también en la base de datos con restricciones `CHECK`,
   además de en el dominio: `stock` entre `0` y 1.000.000.000, precio `> 0`, cantidad de cada línea `> 0`,
-  porcentajes entre `0` y `100`. Es una red de seguridad ante otros escritores o errores
+  porcentajes entre `0` y `100`, total = subtotal − descuento. Es una red de seguridad ante otros escritores o errores
   futuros, no el lugar donde se valida.
 - Las columnas obligatorias son `NOT NULL` sin valor por defecto (ADR 0006).

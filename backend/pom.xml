@@ -79,7 +79,7 @@
                             <!-- JDK 21 only: lets javac read type-use annotations from
                                  bytecode, which NullAway's JSpecify mode requires. -->
                             <arg>-XDaddTypeAnnotationsToSymbol=true</arg>
-                            <arg>-Xplugin:ErrorProne -Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true -XepOpt:NullAway:ExcludedClassAnnotations=jakarta.persistence.Entity</arg>
+                            <arg>-Xplugin:ErrorProne -Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true -XepOpt:NullAway:ExcludedClassAnnotations=jakarta.persistence.Entity,jakarta.persistence.Embeddable</arg>
                         </compilerArgs>
                         <annotationProcessorPaths combine.children="append">
                             <path>
