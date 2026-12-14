@@ -4,9 +4,10 @@ Aplicación de e-commerce para gestionar productos, inventario y órdenes. Inclu
 gestión de usuarios, búsqueda de productos, tres reportes, auditoría y reglas de descuento. El
 alcance y los supuestos están en [`docs/requirements.md`](docs/requirements.md).
 
-> **Estado:** la base técnica está lista: módulos del backend, análisis estático,
-> contenedores y CI. Las features de negocio se construyen a continuación, en el orden del
-> [plan](docs/plan-implementacion.md).
+> **Estado:** completa. Backend y frontend cubren identidad, catálogo, inventario, órdenes con
+> descuentos, los tres reportes y la auditoría. Las pruebas, el análisis estático, los
+> contenedores y el CI están activos, y hay datos de ejemplo para la demostración. El detalle
+> de cada paso está en el [plan](docs/plan-implementacion.md).
 
 ## Stack
 
@@ -14,9 +15,9 @@ alcance y los supuestos están en [`docs/requirements.md`](docs/requirements.md)
 |---|---|
 | Backend | Java 21, Spring Boot 4.2, Spring Security (JWT), Spring Data JPA, Flyway |
 | Base de datos | PostgreSQL 18 |
-| Frontend | Angular 22, TypeScript, Vitest |
-| Calidad | Error Prone + NullAway (nulabilidad con JSpecify), Prettier |
-| Pruebas | JUnit 6, Testcontainers 2 |
+| Frontend | Angular 22 (componentes standalone, signals, sin Zone.js), Angular Material, TypeScript |
+| Calidad | Error Prone + NullAway (nulabilidad con JSpecify), ESLint con `angular-eslint`, Prettier |
+| Pruebas | JUnit 6, Testcontainers 2 (PostgreSQL real), Vitest |
 | Infraestructura | Docker, Docker Compose, nginx, GitHub Actions, Dependabot |
 
 ## Arquitectura
@@ -38,6 +39,10 @@ backend/
 - Un `null` sin comprobar no compila (NullAway en modo JSpecify).
 - En contenedores, nginx sirve el frontend y reenvía `/api` al backend, así que el navegador
   ve un único origen y no hace falta CORS.
+- El stock se descuenta con un `UPDATE` condicional atómico: nunca queda negativo, ni siquiera
+  con compras simultáneas.
+- El frontend (`frontend/`) separa `core`, `shared` y una carpeta por feature, cada una cargada
+  bajo demanda.
 
 Las decisiones y sus motivos están en los [ADR](docs/adr/README.md).
 
@@ -115,8 +120,24 @@ Bajo `/api`, con JSON. Los errores responden `application/problem+json` (RFC 945
 | `PUT /api/products/{id}` | `ADMIN` | Reemplaza nombre, descripción, categoría y precio (el SKU no cambia). |
 | `PATCH /api/products/{id}` | `ADMIN` | Activa o desactiva (`{"active": false}`). |
 | `DELETE /api/products/{id}` | `ADMIN` | Baja lógica: desactiva el producto. |
+| `GET /api/inventory?page=0&size=20` | `ADMIN` | Stock de todos los productos, inactivos incluidos, por nombre. |
+| `GET /api/inventory/{productId}` | `ADMIN` | Stock de un producto. |
+| `POST /api/inventory/{productId}/adjustments` | `ADMIN` | Suma o resta unidades (`{"type": "INCREASE", "quantity": 10}`); devuelve el stock resultante. |
+| `POST /api/orders` | `CUSTOMER` | Orden manual: `{"lines": [{"productId": "…", "quantity": 2}]}`, de 1 a 50 líneas. |
+| `POST /api/orders/random` | `CUSTOMER` | Orden aleatoria: el sistema elige de 1 a 3 productos con stock. |
+| `GET /api/orders?page=0&size=20` | Autenticado | Las órdenes propias (`ADMIN`: todas), de la más reciente a la más antigua. |
+| `GET /api/orders/{id}` | Autenticado | Detalle con líneas, descuentos aplicados y total. La de otro cliente responde 404. |
+| `GET /api/reports/active-products?page=0&size=20` | `ADMIN` | Productos activos con su stock. |
+| `GET /api/reports/top-selling-products` | `ADMIN` | Top 5 de productos por unidades vendidas. |
+| `GET /api/reports/top-customers` | `ADMIN` | Top 5 de clientes por número de órdenes. |
+| `GET /api/audit` | `ADMIN` | Auditoría paginada, de lo más reciente a lo más antiguo: `actorId`, `action`, `from` (incluido) y `to` (excluido) en ISO-8601, `page`, `size`. |
 
 Las peticiones autenticadas llevan `Authorization: Bearer <accessToken>`.
+
+Errores habituales: 400 (petición inválida), 401 (sin token o caducado), 403 (rol
+insuficiente), 404 (no existe o no es visible para quien pregunta), 409 (correo o SKU
+duplicado) y 422 (regla de negocio, por ejemplo stock insuficiente). Las reglas de descuento y
+los supuestos de cada área están en [`docs/requirements.md`](docs/requirements.md).
 
 Para inspeccionar la base de datos en desarrollo, el perfil `tools` añade pgAdmin:
 
@@ -169,7 +190,7 @@ npm run build
 cada push a `main`, con tres jobs en paralelo:
 
 - `backend`: `./mvnw -B -ntp verify`;
-- `frontend`: instalación, formato, pruebas y build;
+- `frontend`: instalación, formato (Prettier), ESLint, pruebas y build;
 - `images`: construcción de las dos imágenes Docker, sin publicarlas.
 
 En los PR solo corre lo que el cambio toca: un cambio en `backend/` no ejecuta el job del

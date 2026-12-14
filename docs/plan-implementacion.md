@@ -4,9 +4,9 @@
 
 ## Contexto
 
-Thomas Greg & Sons envió tres pruebas para el cargo de arquitecto de software. PRT-232 pide un
-e-commerce con backend Spring Boot, frontend en TypeScript y PostgreSQL. Los enunciados en PDF
-están fuera del repositorio, en `../documentacion/`, porque son confidenciales.
+La prueba PRT-232, para el cargo de arquitecto de software, pide un
+e-commerce con backend Spring Boot, frontend en TypeScript y PostgreSQL.
+El enunciado en PDF está fuera del repositorio, en `../documentacion/`, porque es confidencial.
 
 Estado:
 
