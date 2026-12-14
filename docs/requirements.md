@@ -14,6 +14,9 @@ enunciado deja margen de interpretación. El enunciado original no se incluye en
 - **Reportes:** productos activos, los 5 productos más vendidos y los 5 clientes más
   frecuentes.
 - **Auditoría:** registro de quién hizo cada acción y cuándo ([ADR 0009](adr/0009-auditoria-con-tabla-propia.md)).
+  Solo un `ADMIN` lo consulta, paginado y de lo más reciente a lo más antiguo, filtrando por
+  usuario, acción y rango de fechas (`from` incluido, `to` excluido). Consultarlo no se audita,
+  porque no cambia nada.
 
 ## Identidad y usuarios
 

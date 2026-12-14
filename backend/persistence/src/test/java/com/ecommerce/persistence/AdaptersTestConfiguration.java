@@ -1,6 +1,7 @@
 package com.ecommerce.persistence;
 
 import com.ecommerce.domain.audit.AuditLog;
+import com.ecommerce.domain.audit.AuditTrailReader;
 import com.ecommerce.domain.catalog.ProductRepository;
 import com.ecommerce.domain.catalog.ProductSearchReader;
 import com.ecommerce.domain.identity.UserRepository;
@@ -10,6 +11,7 @@ import com.ecommerce.domain.ordering.OrderRepository;
 import com.ecommerce.domain.ordering.OrderableProductReader;
 import com.ecommerce.domain.reporting.SalesReportReader;
 import com.ecommerce.persistence.audit.JpaAuditLog;
+import com.ecommerce.persistence.audit.JpaAuditTrailReader;
 import com.ecommerce.persistence.catalog.JpaProductRepository;
 import com.ecommerce.persistence.catalog.JpaProductSearchReader;
 import com.ecommerce.persistence.identity.JpaUserRepository;
@@ -72,5 +74,10 @@ public class AdaptersTestConfiguration {
     @Bean
     SalesReportReader salesReportReader(EntityManager entityManager) {
         return new JpaSalesReportReader(entityManager);
+    }
+
+    @Bean
+    AuditTrailReader auditTrailReader(EntityManager entityManager) {
+        return new JpaAuditTrailReader(entityManager);
     }
 }

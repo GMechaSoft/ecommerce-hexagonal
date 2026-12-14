@@ -4,7 +4,7 @@ import com.ecommerce.domain.audit.AuditEntry;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
-/** Domain entry to row. There is no way back yet: the audit query arrives with its feature. */
+/** Domain entry to row. Reading goes through {@link JpaAuditTrailReader}, which needs no way back. */
 final class AuditEntryMapper {
 
     private AuditEntryMapper() {

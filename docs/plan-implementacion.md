@@ -23,12 +23,13 @@ Estado:
     `CHECK` en la base de datos (`docs/requirements.md`);
   - paso 2 completo, con el `README.md`;
   - paso 3, features del backend: `identity` (3.1), `catalog` (3.2), `inventory` (3.3),
-    `ordering` (3.4) y `reporting` (3.5), con las migraciones `V1` a `V4`;
+    `ordering` (3.4), `reporting` (3.5) y la consulta de `audit` (3.6), con las migraciones
+    `V1` a `V4`. El paso 3 está completo;
   - paso 4, decisiones del frontend: estructura, estado, sesión e interfaz (ADR 0010);
   - paso 4, frontend: `core` (sesión, interceptores, guards, layout y CSP), `features/auth`
     (login y registro) y `features/users` (gestión de usuarios para `ADMIN`).
 - **Pendiente:**
-  - paso 3: la consulta de `audit` (3.6);
+  - revisión detallada de `ordering`, `reporting` y `audit` con el dueño;
   - paso 4: las demás features del frontend, empezando por `features/catalog`.
 
 ## Arquitectura acordada
@@ -308,8 +309,9 @@ revierte: desreferenciar un parámetro `@Nullable` sin comprobarlo debe fallar a
    de clientes frecuentes, solo `ADMIN`, con el puerto de lectura `SalesReportReader` y
    consultas JPQL que agrupan y ordenan en la base de datos (ADR 0005). Sin migración: usa los
    índices de `V4`. Criterios de orden y desempate en `docs/requirements.md`.
-6. `audit` (ADR 0009): puerto `AuditLog` en `domain`, tabla `audit_entry` de solo
-   inserciones y consulta paginada para `ADMIN`. Cada handler de comando registra su acción en
+6. ~~`audit`~~ Hecho (ADR 0009): puerto `AuditLog` en `domain`, tabla `audit_entry` de solo
+   inserciones y consulta paginada para `ADMIN`, filtrable por actor, acción y rango de fechas,
+   mediante el puerto de lectura `AuditTrailReader`. Cada handler de comando registra su acción en
    la misma transacción desde la feature en que se crea; esta feature añade la consulta. El
    puerto y la tabla se crean con `identity`, la primera feature que audita (registro y
    login).

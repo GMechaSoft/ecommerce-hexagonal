@@ -44,6 +44,7 @@ class SecurityConfiguration {
                         .requestMatchers("/api/products", "/api/products/**").hasRole("ADMIN")
                         .requestMatchers("/api/inventory", "/api/inventory/**").hasRole("ADMIN")
                         .requestMatchers("/api/reports", "/api/reports/**").hasRole("ADMIN")
+                        .requestMatchers("/api/audit", "/api/audit/**").hasRole("ADMIN")
                         // Only customers buy; reading is checked per order by the handlers.
                         .requestMatchers(HttpMethod.POST, "/api/orders", "/api/orders/random").hasRole("CUSTOMER")
                         .requestMatchers(HttpMethod.GET, "/api/orders", "/api/orders/*").authenticated()
