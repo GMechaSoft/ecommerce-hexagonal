@@ -1,6 +1,6 @@
 # Plan de implementación: backend de la prueba PRT-232 (e-commerce)
 
-Última actualización: 2026-12-12.
+Última actualización: 2026-12-14.
 
 ## Contexto
 
@@ -11,8 +11,8 @@ están fuera del repositorio, en `../documentacion/`, porque son confidenciales.
 Estado:
 
 - **Hecho:**
-  - la arquitectura está acordada y documentada en los ADR 0001–0009 (`docs/adr/`). Los ADR
-    mandan: si este plan y un ADR difieren, vale el ADR;
+  - la arquitectura está acordada y documentada en los ADR 0001–0010 (`docs/adr/`; el 0010
+    es el del frontend). Los ADR mandan: si este plan y un ADR difieren, vale el ADR;
   - paso 1a: los seis módulos Maven compilan y `contextLoads` pasa, sin código de negocio;
   - paso 1b: Error Prone + NullAway; un `null` sin comprobar en un paquete `@NullMarked` no
     compila;
@@ -21,10 +21,14 @@ Estado:
   - paso 2, CI: GitHub Actions y Dependabot;
   - decisiones de negocio: descuentos sumados, auditoría con tabla propia (ADR 0009) y
     `CHECK` en la base de datos (`docs/requirements.md`);
-  - paso 2 completo, con el `README.md`.
+  - paso 2 completo, con el `README.md`;
+  - paso 3, features del backend: `identity` (3.1), `catalog` (3.2) e `inventory` (3.3), con
+    las migraciones `V1` a `V3`;
+  - paso 4, decisiones del frontend: estructura, estado, sesión e interfaz (ADR 0010).
 - **Pendiente:**
-  - paso 3: las features, empezando por `identity`;
-  - `frontend/` es el esqueleto de Angular 22, más el proxy de `/api` para `ng serve`.
+  - paso 3: `ordering` (3.4), `reporting` (3.5) y la consulta de `audit` (3.6);
+  - paso 4: el código del frontend. `frontend/` sigue siendo el esqueleto de Angular 22, más
+    el proxy de `/api` para `ng serve`; se empieza por `core` y `features/auth`.
 
 ## Arquitectura acordada
 
@@ -137,7 +141,8 @@ Monolito modular hexagonal, con un módulo Maven por capa.
   conserva `@Version`, que detecta ediciones concurrentes (409).
 - **Stock** (ADR 0004): tabla propia `inventory_item`, modificada solo con UPDATE condicional
   atómico (`stock = stock - :qty WHERE stock >= :qty`) a través de `StockRepository`. Sin
-  filas afectadas → stock insuficiente (422).
+  filas afectadas → stock insuficiente (422). Los aumentos tienen la misma forma, con un
+  límite de 1.000.000.000 unidades.
 - Las entidades JPA nunca salen de `persistence`.
 
 ### 6. Reportes y búsqueda con puertos de lectura
@@ -286,10 +291,13 @@ revierte: desreferenciar un parámetro `@Nullable` sin comprobarlo debe fallar a
    `ProductSearchReader` (ADR 0005). Lectura pública de los productos activos; cambios solo
    `ADMIN` (`docs/requirements.md`). Migración `V2__catalog.sql`. `Money` vive en
    `domain.shared` para que lo use `ordering`.
-3. `inventory`: stock en tabla propia con UPDATE condicional atómico; líneas de la orden
-   ordenadas por `product_id`; prueba de concurrencia con Testcontainers (N pedidos contra
-   stock 1 → 1 éxito, N−1 errores 422, stock final 0).
-4. `ordering`: órdenes y política de descuentos.
+3. ~~`inventory`~~ Hecho: stock en la tabla `inventory_item` con UPDATE condicional atómico,
+   stock inicial obligatorio al crear un producto, ajustes manuales y consulta paginada solo
+   para `ADMIN` (`docs/requirements.md`). `Quantity` (≥ 1) y `StockLevel` (0 a mil millones),
+   según el ADR 0004. Migración `V3__inventory.sql`. Prueba de concurrencia con
+   Testcontainers: N compras simultáneas contra stock 1 → 1 éxito, N−1 rechazos, stock final 0.
+4. `ordering`: órdenes y política de descuentos. Las líneas de la orden se descuentan en una
+   transacción y ordenadas por `product_id` (ADR 0004).
 5. `reporting`: productos activos, top 5 más vendidos y top 5 de clientes frecuentes (ADR 0005).
 6. `audit` (ADR 0009): puerto `AuditLog` en `domain`, tabla `audit_entry` de solo
    inserciones y consulta paginada para `ADMIN`. Cada handler de comando registra su acción en

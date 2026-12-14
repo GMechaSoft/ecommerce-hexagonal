@@ -92,7 +92,8 @@ class ProductController {
     @PostMapping
     ResponseEntity<ProductResult> create(@Valid @RequestBody ProductRequest request, @AuthenticationPrincipal Jwt jwt) {
         var created = createProduct.handle(new CreateProductCommand(AuthenticatedUser.id(jwt), request.sku(),
-                request.name(), request.description(), request.category(), request.price()));
+                request.name(), request.description(), request.category(), request.price(),
+                request.initialStock()));
         return ResponseEntity.created(URI.create("/api/products/" + created.id())).body(created);
     }
 

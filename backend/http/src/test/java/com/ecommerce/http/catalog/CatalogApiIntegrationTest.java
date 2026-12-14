@@ -109,7 +109,7 @@ class CatalogApiIntegrationTest {
     @Test
     void onlyAdministratorsChangeTheCatalog() {
         var request = """
-                {"sku": "%s", "name": "Laptop", "category": "Computers", "price": 10}
+                {"sku": "%s", "name": "Laptop", "category": "Computers", "price": 10, "initialStock": 0}
                 """.formatted(uniqueSku());
 
         assertThat(mvc.post().uri("/api/products").contentType(MediaType.APPLICATION_JSON).content(request))
@@ -144,7 +144,7 @@ class CatalogApiIntegrationTest {
                 .header(HttpHeaders.AUTHORIZATION, bearer(token))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"sku": "%s", "name": "%s", "category": "%s", "price": %s}
+                        {"sku": "%s", "name": "%s", "category": "%s", "price": %s, "initialStock": 3}
                         """.formatted(sku, name, category, price))
                 .exchange();
     }

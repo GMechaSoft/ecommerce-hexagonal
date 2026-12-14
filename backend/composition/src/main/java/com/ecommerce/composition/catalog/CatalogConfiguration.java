@@ -8,6 +8,7 @@ import com.ecommerce.application.catalog.UpdateProductHandler;
 import com.ecommerce.domain.audit.AuditLog;
 import com.ecommerce.domain.catalog.ProductRepository;
 import com.ecommerce.domain.catalog.ProductSearchReader;
+import com.ecommerce.domain.inventory.StockRepository;
 import com.ecommerce.persistence.catalog.JpaProductRepository;
 import com.ecommerce.persistence.catalog.JpaProductSearchReader;
 import jakarta.persistence.EntityManager;
@@ -30,8 +31,9 @@ class CatalogConfiguration {
     }
 
     @Bean
-    CreateProductHandler createProductHandler(ProductRepository products, AuditLog auditLog, Clock clock) {
-        return new CreateProductHandler(products, auditLog, clock);
+    CreateProductHandler createProductHandler(ProductRepository products, StockRepository stock, AuditLog auditLog,
+                                              Clock clock) {
+        return new CreateProductHandler(products, stock, auditLog, clock);
     }
 
     @Bean

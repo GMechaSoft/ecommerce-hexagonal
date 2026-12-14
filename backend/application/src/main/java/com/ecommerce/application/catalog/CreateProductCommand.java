@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 import org.jspecify.annotations.Nullable;
 
 public record CreateProductCommand(UserId requestedBy, String sku, String name, @Nullable String description,
-                                   String category, BigDecimal price) {
+                                   String category, BigDecimal price, int initialStock) {
 
     public CreateProductCommand {
         Preconditions.requireValue(requestedBy, "requestedBy");

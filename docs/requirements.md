@@ -58,6 +58,25 @@ datos. Supuestos:
 - **Sin categorías como entidad:** la categoría es texto normalizado (sin espacios repetidos).
   Una tabla de categorías añadiría un segundo CRUD que el enunciado no pide.
 
+## Inventario
+
+El enunciado pide gestionar el inventario sin detallar las operaciones. Supuestos:
+
+- **Stock inicial obligatorio:** al crear un producto se indica `initialStock`, de `0` en
+  adelante. Un stock de `0` lo declara el administrador; nunca es un valor por defecto
+  ([ADR 0006](adr/0006-ausencia-null-optional-y-cero.md)).
+- **Productos anteriores al inventario:** la migración les asigna stock `0`, porque nunca se
+  les cargó existencia. Se reponen con un ajuste.
+- **Ajustes manuales (solo `ADMIN`):** sumar o restar entre 1 y 1.000.000 unidades por
+  ajuste. Nunca se fija un valor absoluto, porque pisaría las ventas hechas entre la lectura y
+  la escritura ([ADR 0004](adr/0004-separacion-modelo-dominio-y-persistencia.md)).
+- **Límites:** el stock de un producto va de `0` a 1.000.000.000. Restar más de lo que hay, o
+  sumar por encima del máximo, se rechaza (422) sin cambiar nada.
+- **Consulta (solo `ADMIN`):** el stock de un producto, o la lista paginada de todos,
+  inactivos incluidos, ordenada por nombre y con SKU y estado.
+- **Auditoría:** cada ajuste registra el tipo, la cantidad y el stock resultante; el alta de
+  un producto registra también su stock inicial.
+
 ## Reglas de descuento
 
 ### Reglas
@@ -94,7 +113,7 @@ datos. Supuestos:
 ## Integridad de los datos
 
 - Las invariantes simples se refuerzan también en la base de datos con restricciones `CHECK`,
-  además de en el dominio: `stock >= 0`, precio `> 0`, cantidad de cada línea `> 0`,
+  además de en el dominio: `stock` entre `0` y 1.000.000.000, precio `> 0`, cantidad de cada línea `> 0`,
   porcentajes entre `0` y `100`. Es una red de seguridad ante otros escritores o errores
   futuros, no el lugar donde se valida.
 - Las columnas obligatorias son `NOT NULL` sin valor por defecto (ADR 0006).

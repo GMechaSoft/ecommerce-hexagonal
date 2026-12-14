@@ -42,6 +42,7 @@ class SecurityConfiguration {
                         // The catalog is public to read; the handlers hide inactive products.
                         .requestMatchers(HttpMethod.GET, "/api/products", "/api/products/*").permitAll()
                         .requestMatchers("/api/products", "/api/products/**").hasRole("ADMIN")
+                        .requestMatchers("/api/inventory", "/api/inventory/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/users/me").authenticated()
                         .requestMatchers("/api/users", "/api/users/**").hasRole("ADMIN")
                         .anyRequest().authenticated())

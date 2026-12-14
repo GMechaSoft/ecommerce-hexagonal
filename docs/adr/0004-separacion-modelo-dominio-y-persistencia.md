@@ -2,6 +2,7 @@
 
 - Estado: Aceptado
 - Fecha: 2026-12-12
+- Revisado: 2026-12-14 (tipos `Quantity` y `StockLevel`, y límite superior del stock)
 
 ## Contexto
 
@@ -96,9 +97,21 @@ más cuando hay concurrencia.
   - `boolean decrease(ProductId id, Quantity qty)` ejecuta
     `UPDATE inventory_item SET stock = stock - :qty WHERE product_id = :id AND stock >= :qty`
     y devuelve `false` si no afectó ninguna fila;
-  - `void increase(ProductId id, Quantity qty)`, para reposiciones y cancelaciones;
-  - `void register(ProductId id, Quantity initial)`, al dar de alta un producto.
+  - `boolean increase(ProductId id, Quantity qty)`, para reposiciones y cancelaciones, ejecuta
+    `UPDATE inventory_item SET stock = stock + :qty WHERE product_id = :id AND stock <= 1000000000 - :qty`
+    y devuelve `false` si se superaría el límite;
+  - `void register(ProductId id, StockLevel initial)`, al dar de alta un producto.
   - No existe "fijar stock absoluto": los ajustes son incrementos o decrementos.
+- **Dos tipos de cantidad,** porque sus reglas difieren:
+  - `Quantity` (`domain.shared`): unidades que se mueven (ajustes y, más adelante, líneas de
+    orden). Siempre `>= 1`: mover cero unidades no tiene sentido;
+  - `StockLevel` (`domain.inventory`): existencias de un producto, de `0` a
+    `StockLevel.MAX_UNITS`. El `0` es un resultado válido (agotado) y también un stock
+    inicial válido, que el administrador declara de forma explícita ([0006](0006-ausencia-null-optional-y-cero.md)).
+- **Límite superior:** `StockLevel.MAX_UNITS` vale 1.000.000.000, lejos del máximo de una
+  columna `INTEGER` (2.147.483.647), así que un aumento nunca desborda. Superarlo es una
+  violación de regla de negocio (422), no un error de la base de datos (500). El `CHECK` de
+  la tabla repite el rango.
 - **Stock insuficiente:** si `decrease` devuelve `false`, el handler lanza la violación de
   regla de negocio (422). La condición `stock >= qty` vive en el SQL, porque es la única forma
   de comprobarla y descontar en una sola operación atómica.
@@ -141,5 +154,8 @@ concurrencia, no pasa por este camino.
   datos.
 - Una edición puede sobrescribir otra hecha entre la lectura y el guardado de un
   administrador. Si deja de ser aceptable, la versión pasa al resultado y al comando de edición.
-- La regla "stock suficiente" vive en SQL y no en una clase de dominio; la cubre una prueba de
-  integración con pedidos concurrentes contra PostgreSQL.
+- Las reglas "stock suficiente" y "stock dentro del límite" viven en SQL y no en una clase de
+  dominio; las cubren pruebas de integración contra PostgreSQL, una de ellas con pedidos
+  concurrentes.
+- El límite está escrito dos veces: en `StockLevel.MAX_UNITS`, que también usa el `UPDATE` de
+  aumento, y en el `CHECK` de la migración. Cambiarlo exige una migración nueva.

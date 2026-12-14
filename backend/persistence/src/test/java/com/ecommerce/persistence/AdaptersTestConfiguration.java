@@ -4,10 +4,14 @@ import com.ecommerce.domain.audit.AuditLog;
 import com.ecommerce.domain.catalog.ProductRepository;
 import com.ecommerce.domain.catalog.ProductSearchReader;
 import com.ecommerce.domain.identity.UserRepository;
+import com.ecommerce.domain.inventory.StockReader;
+import com.ecommerce.domain.inventory.StockRepository;
 import com.ecommerce.persistence.audit.JpaAuditLog;
 import com.ecommerce.persistence.catalog.JpaProductRepository;
 import com.ecommerce.persistence.catalog.JpaProductSearchReader;
 import com.ecommerce.persistence.identity.JpaUserRepository;
+import com.ecommerce.persistence.inventory.JpaStockReader;
+import com.ecommerce.persistence.inventory.JpaStockRepository;
 import jakarta.persistence.EntityManager;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -37,5 +41,15 @@ public class AdaptersTestConfiguration {
     @Bean
     ProductSearchReader productSearchReader(EntityManager entityManager) {
         return new JpaProductSearchReader(entityManager);
+    }
+
+    @Bean
+    StockRepository stockRepository(EntityManager entityManager) {
+        return new JpaStockRepository(entityManager);
+    }
+
+    @Bean
+    StockReader stockReader(EntityManager entityManager) {
+        return new JpaStockReader(entityManager);
     }
 }
