@@ -1,0 +1,65 @@
+<header class="page-header">
+  <h1>Nuevo usuario</h1>
+</header>
+
+<mat-card class="card" appearance="outlined">
+  <mat-card-content>
+    @if (errorMessage(); as message) {
+      <p class="message error" role="alert">{{ message }}</p>
+    }
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <mat-form-field>
+        <mat-label>Nombre completo</mat-label>
+        <input matInput formControlName="fullName" autocomplete="off" required />
+        <mat-error>{{ fieldError(form.controls.fullName) }}</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Email</mat-label>
+        <input matInput type="email" formControlName="email" autocomplete="off" required />
+        <mat-error>{{ fieldError(form.controls.email) }}</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Rol</mat-label>
+        <mat-select formControlName="role" required>
+          @for (role of roles; track role) {
+            <mat-option [value]="role">{{ roleLabel(role) }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>No se puede cambiar después.</mat-hint>
+        <mat-error>{{ fieldError(form.controls.role) }}</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Contraseña</mat-label>
+        <input
+          matInput
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+          required
+        />
+        <mat-hint
+          >Entre {{ limits.passwordMinLength }} y
+          {{ limits.passwordMaxLength }} caracteres.</mat-hint
+        >
+        <mat-error>{{ fieldError(form.controls.password) }}</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Repite la contraseña</mat-label>
+        <input
+          matInput
+          type="password"
+          formControlName="confirmPassword"
+          autocomplete="new-password"
+          required
+        />
+        <mat-error>{{ fieldError(form.controls.confirmPassword) }}</mat-error>
+      </mat-form-field>
+      <div class="actions">
+        <a mat-button routerLink="..">Cancelar</a>
+        <button mat-flat-button type="submit" [disabled]="submitting()">
+          {{ submitting() ? 'Creando…' : 'Crear usuario' }}
+        </button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>

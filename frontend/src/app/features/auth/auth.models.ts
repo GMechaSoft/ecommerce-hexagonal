@@ -10,12 +10,3 @@ export interface RegisterRequest {
   fullName: string;
   password: string;
 }
-
-/** Limits of the backend request DTOs, repeated so the forms warn before sending. */
-export const AUTH_LIMITS = {
-  emailMaxLength: 254,
-  fullNameMaxLength: 150,
-  loginPasswordMaxLength: 128,
-  passwordMinLength: 8,
-  passwordMaxLength: 72,
-} as const;

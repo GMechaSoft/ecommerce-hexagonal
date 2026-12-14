@@ -1,11 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  NonNullableFormBuilder,
-  ReactiveFormsModule,
-  ValidatorFn,
-  Validators,
-} from '@angular/forms';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -13,16 +8,16 @@ import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, EMPTY, switchMap } from 'rxjs';
 import { problemMessage, toProblemDetail } from '../../core/api/problem-detail';
-import { fieldError, notBlank, showServerErrors } from '../../shared/forms';
+import { USER_LIMITS } from '../../core/auth/auth.models';
+import {
+  fieldError,
+  matchesPassword,
+  notBlank,
+  revalidateOnChange,
+  showServerErrors,
+} from '../../shared/forms';
 import { AuthApi } from './auth-api';
-import { AUTH_LIMITS } from './auth.models';
 import { injectCompleteSignIn, SESSION_NOT_STARTED_MESSAGE } from './sign-in';
-
-/** On the confirmation field: it must repeat the `password` field of the same form. */
-const matchesPassword: ValidatorFn = (control) => {
-  const password: unknown = control.parent?.get('password')?.value;
-  return password === undefined || control.value === password ? null : { mismatch: true };
-};
 
 @Component({
   selector: 'app-register-page',
@@ -48,7 +43,7 @@ export class RegisterPage {
   protected readonly form = inject(NonNullableFormBuilder).group({
     fullName: [
       '',
-      [Validators.required, notBlank, Validators.maxLength(AUTH_LIMITS.fullNameMaxLength)],
+      [Validators.required, notBlank, Validators.maxLength(USER_LIMITS.fullNameMaxLength)],
     ],
     email: [
       '',
@@ -56,15 +51,15 @@ export class RegisterPage {
         Validators.required,
         notBlank,
         Validators.email,
-        Validators.maxLength(AUTH_LIMITS.emailMaxLength),
+        Validators.maxLength(USER_LIMITS.emailMaxLength),
       ],
     ],
     password: [
       '',
       [
         Validators.required,
-        Validators.minLength(AUTH_LIMITS.passwordMinLength),
-        Validators.maxLength(AUTH_LIMITS.passwordMaxLength),
+        Validators.minLength(USER_LIMITS.passwordMinLength),
+        Validators.maxLength(USER_LIMITS.passwordMaxLength),
       ],
     ],
     confirmPassword: ['', [Validators.required, matchesPassword]],
@@ -72,13 +67,10 @@ export class RegisterPage {
   protected readonly submitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly fieldError = fieldError;
-  protected readonly limits = AUTH_LIMITS;
+  protected readonly limits = USER_LIMITS;
 
   constructor() {
-    // The confirmation is checked again when the password it must repeat changes.
-    this.form.controls.password.valueChanges
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => this.form.controls.confirmPassword.updateValueAndValidity());
+    revalidateOnChange(this.form.controls.password, this.form.controls.confirmPassword);
   }
 
   protected submit(): void {

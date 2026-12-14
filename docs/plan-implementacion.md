@@ -25,11 +25,11 @@ Estado:
   - paso 3, features del backend: `identity` (3.1), `catalog` (3.2), `inventory` (3.3) y
     `ordering` (3.4), con las migraciones `V1` a `V4`;
   - paso 4, decisiones del frontend: estructura, estado, sesión e interfaz (ADR 0010);
-  - paso 4, frontend: `core` (sesión, interceptores, guards, layout y CSP) y `features/auth`
-    (login y registro).
+  - paso 4, frontend: `core` (sesión, interceptores, guards, layout y CSP), `features/auth`
+    (login y registro) y `features/users` (gestión de usuarios para `ADMIN`).
 - **Pendiente:**
   - paso 3: `reporting` (3.5) y la consulta de `audit` (3.6);
-  - paso 4: las demás features del frontend, empezando por `features/users`.
+  - paso 4: las demás features del frontend, empezando por `features/catalog`.
 
 ## Arquitectura acordada
 
@@ -330,7 +330,8 @@ oficial de componentes visuales).
    navegación según el rol, el tipo `ProblemDetail`, y la cabecera CSP en nginx con
    `inlineCritical` desactivado en `angular.json`.
 2. ~~`features/auth`~~ Hecho: login y registro, contra la API de `identity`.
-3. `features/users`: listar, ver, crear con rol y activar o desactivar.
+3. ~~`features/users`~~ Hecho: listar con paginación, ver, crear con rol y activar o
+   desactivar.
 4. El resto de features, cada una cuando su API exista en el backend.
 
 ### 5. Entrega

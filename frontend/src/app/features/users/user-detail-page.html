@@ -1,0 +1,51 @@
+<header class="page-header">
+  <h1>Usuario</h1>
+  <a mat-button routerLink="..">Volver a la lista</a>
+</header>
+
+@if (user.isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando el usuario" />
+}
+
+@if (user.error(); as error) {
+  <p class="message error" role="alert">{{ loadErrorMessage(error) }}</p>
+}
+
+@if (user.hasValue()) {
+  @let current = user.value();
+  <mat-card class="card" appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>
+        <h2 class="card-title">{{ current.fullName }}</h2>
+      </mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      @if (errorMessage(); as message) {
+        <p class="message error" role="alert">{{ message }}</p>
+      }
+      <dl class="details">
+        <dt>Email</dt>
+        <dd>{{ current.email }}</dd>
+        <dt>Rol</dt>
+        <dd>{{ roleLabel(current.role) }}</dd>
+        <dt>Estado</dt>
+        <dd data-testid="status">{{ current.enabled ? 'Activo' : 'Inactivo' }}</dd>
+        <dt>Creado</dt>
+        <dd>{{ current.createdAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+      </dl>
+      @if (isCurrentUser()) {
+        <p class="hint">Es tu cuenta: no puedes desactivarla.</p>
+      }
+    </mat-card-content>
+    <mat-card-actions align="end">
+      <button
+        mat-flat-button
+        type="button"
+        [disabled]="saving() || isCurrentUser()"
+        (click)="toggleStatus(current)"
+      >
+        {{ current.enabled ? 'Desactivar' : 'Activar' }}
+      </button>
+    </mat-card-actions>
+  </mat-card>
+}

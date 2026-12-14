@@ -41,13 +41,7 @@
           autocomplete="new-password"
           required
         />
-        <mat-error>
-          @if (form.controls.confirmPassword.hasError('mismatch')) {
-            Las contraseñas no coinciden.
-          } @else {
-            {{ fieldError(form.controls.confirmPassword) }}
-          }
-        </mat-error>
+        <mat-error>{{ fieldError(form.controls.confirmPassword) }}</mat-error>
       </mat-form-field>
       <div class="actions">
         <button mat-flat-button type="submit" [disabled]="submitting()">

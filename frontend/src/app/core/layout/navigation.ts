@@ -10,7 +10,10 @@ export interface NavItem {
 }
 
 /** The main menu. Each feature adds its entry when its routes exist. */
-export const NAV_ITEMS: readonly NavItem[] = [{ label: 'Inicio', path: '/', audience: 'everyone' }];
+export const NAV_ITEMS: readonly NavItem[] = [
+  { label: 'Inicio', path: '/', audience: 'everyone' },
+  { label: 'Usuarios', path: '/users', audience: 'ADMIN' },
+];
 
 export function isVisibleTo(item: NavItem, role: Role | null): boolean {
   switch (item.audience) {

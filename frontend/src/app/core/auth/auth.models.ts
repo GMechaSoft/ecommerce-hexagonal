@@ -26,3 +26,15 @@ export interface LoginResult {
   expiresAt: string;
   user: User;
 }
+
+/**
+ * Limits of the backend request DTOs for user fields (`LoginRequest`, `RegisterRequest`,
+ * `CreateUserRequest`), repeated so the forms warn before sending.
+ */
+export const USER_LIMITS = {
+  emailMaxLength: 254,
+  fullNameMaxLength: 150,
+  loginPasswordMaxLength: 128,
+  passwordMinLength: 8,
+  passwordMaxLength: 72,
+} as const;

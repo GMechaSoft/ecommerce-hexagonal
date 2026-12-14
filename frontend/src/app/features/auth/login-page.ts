@@ -7,9 +7,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { problemMessage, toProblemDetail } from '../../core/api/problem-detail';
+import { USER_LIMITS } from '../../core/auth/auth.models';
 import { fieldError, notBlank, showServerErrors } from '../../shared/forms';
 import { AuthApi } from './auth-api';
-import { AUTH_LIMITS } from './auth.models';
 import { injectCompleteSignIn, SESSION_NOT_STARTED_MESSAGE } from './sign-in';
 
 @Component({
@@ -38,10 +38,10 @@ export class LoginPage {
         Validators.required,
         notBlank,
         Validators.email,
-        Validators.maxLength(AUTH_LIMITS.emailMaxLength),
+        Validators.maxLength(USER_LIMITS.emailMaxLength),
       ],
     ],
-    password: ['', [Validators.required, Validators.maxLength(AUTH_LIMITS.loginPasswordMaxLength)]],
+    password: ['', [Validators.required, Validators.maxLength(USER_LIMITS.loginPasswordMaxLength)]],
   });
   protected readonly submitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);

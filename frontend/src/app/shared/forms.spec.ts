@@ -1,5 +1,5 @@
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { fieldError, notBlank, showServerErrors } from './forms';
+import { fieldError, matchesPassword, notBlank, showServerErrors } from './forms';
 
 describe('notBlank', () => {
   it.each(['', '   '])('rejects %j', (value) => {
@@ -8,6 +8,31 @@ describe('notBlank', () => {
 
   it('accepts text', () => {
     expect(notBlank(new FormControl(' Ana '))).toBeNull();
+  });
+});
+
+describe('matchesPassword', () => {
+  function form(password: string, confirmation: string): FormGroup {
+    const group = new FormGroup({
+      password: new FormControl(password),
+      confirmPassword: new FormControl(confirmation, matchesPassword),
+    });
+    // The validator reads its sibling, which exists only once the group is built.
+    group.controls.confirmPassword.updateValueAndValidity();
+    return group;
+  }
+
+  it('accepts the same password', () => {
+    expect(form('secret-123', 'secret-123').controls['confirmPassword'].errors).toBeNull();
+  });
+
+  it('rejects a different password', () => {
+    expect(form('secret-123', 'secret-124').controls['confirmPassword'].errors).toEqual({
+      passwordMismatch: true,
+    });
+    expect(fieldError(form('a', 'b').controls['confirmPassword'])).toBe(
+      'Las contraseñas no coinciden.',
+    );
   });
 });
 

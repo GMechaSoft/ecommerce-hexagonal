@@ -14,8 +14,12 @@ export interface ProblemDetail {
   fieldErrors: Readonly<Record<string, string>>;
 }
 
-/** Turns any error from `HttpClient` into a `ProblemDetail`, whatever its body. */
-export function toProblemDetail(error: unknown): ProblemDetail {
+/**
+ * Turns any error from `HttpClient` into a `ProblemDetail`, whatever its body. It also accepts
+ * an error that carries the HTTP one as its `cause`, as a resource (`rxResource`) may wrap it.
+ */
+export function toProblemDetail(failure: unknown): ProblemDetail {
+  const error = failure instanceof Error && failure.cause !== undefined ? failure.cause : failure;
   if (!(error instanceof HttpErrorResponse)) {
     return { status: 0, title: null, detail: null, fieldErrors: {} };
   }

@@ -47,6 +47,12 @@ describe('toProblemDetail', () => {
     });
   });
 
+  it('reads an HTTP error wrapped as the cause of another error', () => {
+    const wrapped = new Error('Resource failed', { cause: httpError(404, { status: 404 }) });
+
+    expect(toProblemDetail(wrapped).status).toBe(404);
+  });
+
   it('treats anything that is not an HTTP error as a failed connection', () => {
     expect(toProblemDetail(new Error('boom')).status).toBe(0);
   });
