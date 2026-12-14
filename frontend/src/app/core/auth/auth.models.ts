@@ -36,5 +36,10 @@ export const USER_LIMITS = {
   fullNameMaxLength: 150,
   loginPasswordMaxLength: 128,
   passwordMinLength: 8,
+  /**
+   * BCrypt's limit is 72 bytes, and this counts characters: a long password with accents or
+   * `ñ` (2 bytes each in UTF-8) passes here and the API rejects it with a 400 on the field.
+   * Accepted as a rare case; counting bytes with `TextEncoder` would close the gap.
+   */
   passwordMaxLength: 72,
 } as const;

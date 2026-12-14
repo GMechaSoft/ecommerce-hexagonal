@@ -32,7 +32,7 @@
     }
   </mat-dialog-content>
   <mat-dialog-actions align="end">
-    <button mat-button type="button" mat-dialog-close>Cancelar</button>
+    <button mat-button type="button" mat-dialog-close [disabled]="submitting()">Cancelar</button>
     <button mat-flat-button type="submit" [disabled]="submitting()">
       {{ submitting() ? 'Guardando…' : 'Guardar ajuste' }}
     </button>

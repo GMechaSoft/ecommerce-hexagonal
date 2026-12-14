@@ -43,7 +43,8 @@ export class UserCreatePage {
   private readonly snackBar = inject(MatSnackBar);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly form = inject(NonNullableFormBuilder).group({
+  private readonly fb = inject(NonNullableFormBuilder);
+  protected readonly form = this.fb.group({
     fullName: [
       '',
       [Validators.required, notBlank, Validators.maxLength(USER_LIMITS.fullNameMaxLength)],
@@ -58,7 +59,7 @@ export class UserCreatePage {
       ],
     ],
     // No default role: the administrator must choose one on purpose.
-    role: [null as Role | null, Validators.required],
+    role: this.fb.control<Role | null>(null, Validators.required),
     password: [
       '',
       [

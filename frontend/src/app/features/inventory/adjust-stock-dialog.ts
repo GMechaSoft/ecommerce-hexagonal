@@ -49,10 +49,11 @@ export class AdjustStockDialog {
   private readonly destroyRef = inject(DestroyRef);
   protected readonly item = inject<StockItem>(MAT_DIALOG_DATA);
 
-  protected readonly form = inject(NonNullableFormBuilder).group(
+  private readonly fb = inject(NonNullableFormBuilder);
+  protected readonly form = this.fb.group(
     {
       // No default: adding and removing are both common, so the administrator picks one.
-      type: [null as AdjustmentType | null, Validators.required],
+      type: this.fb.control<AdjustmentType | null>(null, Validators.required),
       quantity: [
         '',
         [
@@ -90,7 +91,7 @@ export class AdjustStockDialog {
       this.form.markAllAsTouched();
       return;
     }
-    this.submitting.set(true);
+    this.setSubmitting(true);
     this.errorMessage.set(null);
     this.api
       .adjust(this.item.productId, { type, quantity: Number(quantity) })
@@ -139,6 +140,15 @@ export class AdjustStockDialog {
 
   private fail(message: string | null): void {
     this.errorMessage.set(message);
-    this.submitting.set(false);
+    this.setSubmitting(false);
+  }
+
+  /**
+   * While the adjustment is on its way the dialog cannot close (Esc, backdrop or Cancel): the
+   * server may apply it anyway, and a closed dialog would leave the list with the old stock.
+   */
+  private setSubmitting(submitting: boolean): void {
+    this.submitting.set(submitting);
+    this.dialogRef.disableClose = submitting;
   }
 }

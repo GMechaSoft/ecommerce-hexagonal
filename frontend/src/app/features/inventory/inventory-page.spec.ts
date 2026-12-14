@@ -1,3 +1,6 @@
+import { MatDialog, MatDialogState } from '@angular/material/dialog';
+import { ApplicationRef } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { RoutedPageTest, openRoutedPage } from '../../shared/testing/routed-page.testing';
 import { openInventory, stockItem, stockPage } from './inventory.page-testing';
 
@@ -106,6 +109,34 @@ describe('InventoryPage', () => {
     expect(rows()).toEqual(['Cable USB-C | USB-C-1M | Activo | Sin stock | Ajustar']);
   });
 
+  it('cannot be closed while the adjustment is being saved', async () => {
+    t = await openInventory([stockItem()]);
+    await openDialog('Sumar', '8');
+
+    save();
+    const request = await t.request(adjustUrl);
+    // Not `settle`: the app is not stable while the request is open (see `RoutedPageTest`).
+    TestBed.inject(ApplicationRef).tick();
+    const cancel = [...(dialog()?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find(
+      (button) => button.textContent?.includes('Cancelar'),
+    );
+    expect(cancel?.disabled).toBe(true);
+    // The CDK recognises Esc by its key code. A dialog that accepts it starts closing at once.
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }),
+    );
+    document.querySelector<HTMLElement>('.cdk-overlay-backdrop')?.click();
+    expect(TestBed.inject(MatDialog).openDialogs.map((ref) => ref.getState())).toEqual([
+      MatDialogState.OPEN,
+    ]);
+
+    request.flush(stockItem({ stock: 20 }));
+    await vi.waitFor(() =>
+      expect(rows()).toEqual(['Cable USB-C | USB-C-1M | Activo | 20 | Ajustar']),
+    );
+    expect(dialog()).toBeNull();
+  });
+
   it('keeps the dialog open when the API refuses the adjustment', async () => {
     t = await openInventory([stockItem()]);
 
@@ -119,6 +150,11 @@ describe('InventoryPage', () => {
 
     expect(dialog()?.textContent).toContain('No hay stock suficiente');
     expect(rows()).toEqual(['Cable USB-C | USB-C-1M | Activo | 12 | Ajustar']);
+
+    // After a refusal the dialog can be closed again.
+    document.querySelector<HTMLElement>('.cdk-overlay-backdrop')?.click();
+    await t.settle();
+    expect(dialog()).toBeNull();
   });
 
   it('asks for the type and a valid quantity', async () => {
