@@ -5,3 +5,4 @@ com.ecommerce.composition.identity.IdentityConfiguration
 com.ecommerce.composition.catalog.CatalogConfiguration
 com.ecommerce.composition.inventory.InventoryConfiguration
 com.ecommerce.composition.ordering.OrderingConfiguration
+com.ecommerce.composition.reporting.ReportingConfiguration

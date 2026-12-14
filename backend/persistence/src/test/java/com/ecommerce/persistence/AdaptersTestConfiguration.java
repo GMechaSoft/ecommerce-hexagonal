@@ -8,6 +8,7 @@ import com.ecommerce.domain.inventory.StockReader;
 import com.ecommerce.domain.inventory.StockRepository;
 import com.ecommerce.domain.ordering.OrderRepository;
 import com.ecommerce.domain.ordering.OrderableProductReader;
+import com.ecommerce.domain.reporting.SalesReportReader;
 import com.ecommerce.persistence.audit.JpaAuditLog;
 import com.ecommerce.persistence.catalog.JpaProductRepository;
 import com.ecommerce.persistence.catalog.JpaProductSearchReader;
@@ -16,6 +17,7 @@ import com.ecommerce.persistence.inventory.JpaStockReader;
 import com.ecommerce.persistence.inventory.JpaStockRepository;
 import com.ecommerce.persistence.ordering.JpaOrderRepository;
 import com.ecommerce.persistence.ordering.JpaOrderableProductReader;
+import com.ecommerce.persistence.reporting.JpaSalesReportReader;
 import jakarta.persistence.EntityManager;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -65,5 +67,10 @@ public class AdaptersTestConfiguration {
     @Bean
     OrderableProductReader orderableProductReader(EntityManager entityManager) {
         return new JpaOrderableProductReader(entityManager);
+    }
+
+    @Bean
+    SalesReportReader salesReportReader(EntityManager entityManager) {
+        return new JpaSalesReportReader(entityManager);
     }
 }

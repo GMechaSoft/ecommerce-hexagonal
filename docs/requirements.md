@@ -97,6 +97,22 @@ Supuestos:
 - **Auditoría:** cada orden registra `ORDER_PLACED` con el origen, el número de líneas, el
   porcentaje de descuento y el total.
 
+## Reportes
+
+El enunciado pide tres reportes sin detallar sus columnas ni el periodo. Supuestos:
+
+- **Solo `ADMIN`**, sin filtro de fechas: cubren todo el histórico.
+- **Productos activos:** lista paginada, ordenada por nombre, con SKU, categoría, precio y
+  stock actual.
+- **Top 5 de productos más vendidos:** por unidades vendidas. Empate: mayor importe vendido;
+  después, el SKU. Incluye los productos ya inactivos, porque sus ventas existieron. El importe
+  es cantidad × precio unitario de las líneas, antes del descuento, que se aplica a la orden
+  entera y no a cada línea.
+- **Top 5 de clientes frecuentes:** por número de órdenes. Empate: mayor total gastado (con
+  descuentos); después, el correo.
+- Cada fila del top lleva su posición (`rank`, desde 1). Si hay menos de cinco con ventas, el
+  top es más corto; sin ventas, vacío.
+
 ## Reglas de descuento
 
 ### Reglas

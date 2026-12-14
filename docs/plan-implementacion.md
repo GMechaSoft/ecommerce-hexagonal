@@ -22,13 +22,13 @@ Estado:
   - decisiones de negocio: descuentos sumados, auditoría con tabla propia (ADR 0009) y
     `CHECK` en la base de datos (`docs/requirements.md`);
   - paso 2 completo, con el `README.md`;
-  - paso 3, features del backend: `identity` (3.1), `catalog` (3.2), `inventory` (3.3) y
-    `ordering` (3.4), con las migraciones `V1` a `V4`;
+  - paso 3, features del backend: `identity` (3.1), `catalog` (3.2), `inventory` (3.3),
+    `ordering` (3.4) y `reporting` (3.5), con las migraciones `V1` a `V4`;
   - paso 4, decisiones del frontend: estructura, estado, sesión e interfaz (ADR 0010);
   - paso 4, frontend: `core` (sesión, interceptores, guards, layout y CSP), `features/auth`
     (login y registro) y `features/users` (gestión de usuarios para `ADMIN`).
 - **Pendiente:**
-  - paso 3: `reporting` (3.5) y la consulta de `audit` (3.6);
+  - paso 3: la consulta de `audit` (3.6);
   - paso 4: las demás features del frontend, empezando por `features/catalog`.
 
 ## Arquitectura acordada
@@ -304,7 +304,10 @@ revierte: desreferenciar un parámetro `@Nullable` sin comprobarlo debe fallar a
    `app.ordering.discounts.*` (`docs/requirements.md`). Órdenes inmutables, sin cancelación.
    Migración `V4__ordering.sql` (`customer_order`, `order_line`, `order_discount`). Prueba de
    concurrencia de la API: N órdenes simultáneas por la última unidad → 1 éxito.
-5. `reporting`: productos activos, top 5 más vendidos y top 5 de clientes frecuentes (ADR 0005).
+5. ~~`reporting`~~ Hecho: productos activos con su stock (paginado), top 5 más vendidos y top 5
+   de clientes frecuentes, solo `ADMIN`, con el puerto de lectura `SalesReportReader` y
+   consultas JPQL que agrupan y ordenan en la base de datos (ADR 0005). Sin migración: usa los
+   índices de `V4`. Criterios de orden y desempate en `docs/requirements.md`.
 6. `audit` (ADR 0009): puerto `AuditLog` en `domain`, tabla `audit_entry` de solo
    inserciones y consulta paginada para `ADMIN`. Cada handler de comando registra su acción en
    la misma transacción desde la feature en que se crea; esta feature añade la consulta. El
