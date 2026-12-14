@@ -28,6 +28,8 @@ services:
       # First administrator, created on startup when none exists; empty skips it.
       APP_BOOTSTRAP_ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       APP_BOOTSTRAP_ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # Add classpath:db/sample to load the sample data (README).
+      SPRING_FLYWAY_LOCATIONS: ${FLYWAY_LOCATIONS:-classpath:db/migration}
     depends_on:
       db:
         condition: service_healthy

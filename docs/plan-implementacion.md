@@ -36,7 +36,7 @@ Estado:
     está completo.
 - **Pendiente:**
   - revisión detallada de `ordering`, `reporting` y `audit` con el dueño;
-  - paso 5, entrega: datos de ejemplo y video.
+  - paso 5, entrega: el video.
 
 ## Arquitectura acordada
 
@@ -362,6 +362,11 @@ oficial de componentes visuales).
 
 Enlace al repositorio con la base de datos (migraciones de Flyway y datos de ejemplo), más un
 video del sistema funcionando.
+
+- ~~Datos de ejemplo~~ Hecho: `db/sample/R__sample_data.sql`, opcional mediante
+  `FLYWAY_LOCATIONS` (activado en `.env.example`); clientes, productos, órdenes con los tres
+  descuentos y su auditoría (README, «Datos de ejemplo»).
+- Video del sistema funcionando.
 
 ## Decisiones pendientes
 

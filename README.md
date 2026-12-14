@@ -64,6 +64,37 @@ Variables de `.env` del backend:
 |---|---|
 | `JWT_SECRET` | Clave HS256 de los tokens, de al menos 32 bytes (`openssl rand -base64 48`). Sin ella el backend no arranca. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Primer `ADMIN`, creado al arrancar si no existe ninguno. Vacías, no se crea. |
+| `FLYWAY_LOCATIONS` | Dónde busca Flyway los scripts de la base. Con `classpath:db/sample` (el valor de `.env.example`) carga los datos de ejemplo; solo con `classpath:db/migration`, la base empieza vacía. |
+
+### Datos de ejemplo
+
+Con `FLYWAY_LOCATIONS=classpath:db/migration,classpath:db/sample`, Flyway (la herramienta que
+versiona el esquema de la base) aplica además
+`backend/persistence/src/main/resources/db/sample/R__sample_data.sql`, un script repetible que
+no forma parte del esquema:
+
+- **15 productos** en 7 categorías, uno agotado (`MON-24-FHD`) y uno descontinuado
+  (`TAB-10`, inactivo pero con ventas).
+- **6 clientes** con la contraseña `Demo-2026!` (solo para la demostración):
+
+  | Correo | Para qué sirve |
+  |---|---|
+  | `ana.perez@example.com` | Cliente frecuente: 6 órdenes, con los tres descuentos combinados (65 %). |
+  | `luis.gomez@example.com` | 4 órdenes, una aleatoria, y un login fallido en la auditoría. |
+  | `maria.rodriguez@example.com` | Compró la tableta que después se descontinuó. |
+  | `carlos.martinez@example.com` | 2 órdenes, una aleatoria. |
+  | `sofia.herrera@example.com` | 1 orden. |
+  | `jorge.ramirez@example.com` | Desactivado: no puede iniciar sesión, pero su orden sigue en los reportes. |
+
+- **17 órdenes** entre octubre y diciembre de 2026, con sus líneas, sus descuentos y su
+  auditoría. Los importes no están escritos a mano: el script los calcula con las reglas de
+  `docs/requirements.md`, y `SampleDataTest` comprueba que coinciden con los del dominio.
+
+No hay administrador de ejemplo: el administrador es el de `ADMIN_EMAIL` y `ADMIN_PASSWORD`.
+El script solo inserta lo que falta, así que aplicarlo dos veces no cambia nada. Se puede
+desactivar después quitando `classpath:db/sample`; los datos ya cargados se quedan. Si la base
+ya tiene un usuario o un producto con un correo o un SKU de ejemplo, el backend no arranca y lo
+explica: hay que cargarlos en una base vacía.
 
 ## API
 
