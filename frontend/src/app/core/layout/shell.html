@@ -20,6 +20,7 @@
     <span class="user" data-testid="current-user">{{ user.fullName }} ({{ user.role }})</span>
     <button mat-stroked-button type="button" (click)="signOut()">Cerrar sesión</button>
   } @else {
+    <a mat-button routerLink="/register">Crear cuenta</a>
     <a mat-flat-button routerLink="/login">Iniciar sesión</a>
   }
 </mat-toolbar>

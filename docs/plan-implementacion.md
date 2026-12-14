@@ -24,11 +24,12 @@ Estado:
   - paso 2 completo, con el `README.md`;
   - paso 3, features del backend: `identity` (3.1), `catalog` (3.2) e `inventory` (3.3), con
     las migraciones `V1` a `V3`;
-  - paso 4, decisiones del frontend: estructura, estado, sesión e interfaz (ADR 0010).
+  - paso 4, decisiones del frontend: estructura, estado, sesión e interfaz (ADR 0010);
+  - paso 4, frontend: `core` (sesión, interceptores, guards, layout y CSP) y `features/auth`
+    (login y registro).
 - **Pendiente:**
   - paso 3: `ordering` (3.4), `reporting` (3.5) y la consulta de `audit` (3.6);
-  - paso 4: el código del frontend. `frontend/` sigue siendo el esqueleto de Angular 22, más
-    el proxy de `/api` para `ng serve`; se empieza por `core` y `features/auth`.
+  - paso 4: las demás features del frontend, empezando por `features/users`.
 
 ## Arquitectura acordada
 
@@ -320,10 +321,10 @@ oficial de componentes visuales).
 
 #### Orden
 
-1. `core`: entorno y `API_BASE_URL`, `AuthSession`, interceptores, guards, layout con
+1. ~~`core`~~ Hecho: entorno y `API_BASE_URL`, `AuthSession`, interceptores, guards, layout con
    navegación según el rol, el tipo `ProblemDetail`, y la cabecera CSP en nginx con
    `inlineCritical` desactivado en `angular.json`.
-2. `features/auth`: login y registro, contra la API de `identity` que ya existe.
+2. ~~`features/auth`~~ Hecho: login y registro, contra la API de `identity`.
 3. `features/users`: listar, ver, crear con rol y activar o desactivar.
 4. El resto de features, cada una cuando su API exista en el backend.
 

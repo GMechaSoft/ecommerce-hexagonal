@@ -33,7 +33,7 @@ describe('AuthSession', () => {
   it('exposes the user and token after a login and stores them', () => {
     const session = TestBed.inject(AuthSession);
 
-    session.start(loginResult('ADMIN'));
+    expect(session.start(loginResult('ADMIN'))).toBe(true);
 
     expect(session.isAuthenticated()).toBe(true);
     expect(session.role()).toBe('ADMIN');
@@ -81,7 +81,7 @@ describe('AuthSession', () => {
   it('ignores a login whose token has already expired', () => {
     const session = TestBed.inject(AuthSession);
 
-    session.start(loginResult('CUSTOMER', -1));
+    expect(session.start(loginResult('CUSTOMER', -1))).toBe(false);
 
     expect(session.isAuthenticated()).toBe(false);
     expect(sessionStorage.getItem(STORAGE_KEY)).toBeNull();

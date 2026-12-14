@@ -42,8 +42,12 @@ export class AuthSession {
     this.restore();
   }
 
-  /** Opens the session from a successful login. */
-  start(login: LoginResult): void {
+  /**
+   * Opens the session from a successful login. Returns `false`, and stays signed out, when the
+   * result cannot be used: for instance a token already past `expiresAt` because the device
+   * clock is wrong.
+   */
+  start(login: LoginResult): boolean {
     const session: StoredSession = {
       accessToken: login.accessToken,
       expiresAt: login.expiresAt,
@@ -51,10 +55,11 @@ export class AuthSession {
     };
     if (!isValidSession(session)) {
       this.clear();
-      return;
+      return false;
     }
     this.storage.setItem(STORAGE_KEY, JSON.stringify(session));
     this.activate(session);
+    return true;
   }
 
   /** The user chose to leave. */

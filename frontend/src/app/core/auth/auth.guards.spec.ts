@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { AuthSession } from './auth-session';
-import { authGuard, roleGuard } from './auth.guards';
+import { authGuard, guestGuard, roleGuard, safeReturnUrl } from './auth.guards';
 import { loginResult } from './auth.testing';
 
 @Component({ template: '' })
@@ -18,7 +18,7 @@ describe('route guards', () => {
       providers: [
         provideRouter([
           { path: '', component: Blank },
-          { path: 'login', component: Blank },
+          { path: 'login', component: Blank, canMatch: [guestGuard] },
           { path: 'orders/:id', component: Blank, canMatch: [authGuard] },
           { path: 'users', component: Blank, canMatch: [roleGuard('ADMIN')] },
         ]),
@@ -66,5 +66,42 @@ describe('route guards', () => {
 
       expect(router.url).toBe('/users');
     });
+  });
+
+  describe('guestGuard', () => {
+    it('lets an anonymous user in', async () => {
+      await router.navigateByUrl('/login');
+
+      expect(router.url).toBe('/login');
+    });
+
+    it('sends a signed-in user to the home page', async () => {
+      session.start(loginResult('CUSTOMER'));
+
+      await router.navigateByUrl('/login');
+
+      expect(router.url).toBe('/');
+    });
+  });
+});
+
+describe('safeReturnUrl', () => {
+  it.each(['/orders/42', '/orders/42?tab=lines#top', '/loginhistory', '/'])('keeps %s', (url) => {
+    expect(safeReturnUrl(url)).toBe(url);
+  });
+
+  it.each([
+    null,
+    '',
+    'orders',
+    'https://evil.example.com',
+    '//evil.example.com',
+    '/\\evil.example.com',
+    'javascript:alert(1)',
+    '/login',
+    '/login?returnUrl=%2Fusers',
+    '/register',
+  ])('replaces %s with the home page', (url) => {
+    expect(safeReturnUrl(url)).toBe('/');
   });
 });

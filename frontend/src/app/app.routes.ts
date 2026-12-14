@@ -4,6 +4,7 @@ import { NotFoundPage } from './core/layout/not-found-page';
 
 /** Each feature is added as a lazy route: `loadChildren: () => import(...)` (ADR 0010). */
 export const routes: Routes = [
-  { path: '', component: HomePage, title: 'Inicio · E-commerce' },
+  { path: '', pathMatch: 'full', component: HomePage, title: 'Inicio · E-commerce' },
+  { path: '', loadChildren: () => import('./features/auth/auth.routes') },
   { path: '**', component: NotFoundPage, title: 'No encontrada · E-commerce' },
 ];
