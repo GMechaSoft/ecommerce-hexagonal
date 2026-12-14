@@ -1,0 +1,47 @@
+<p class="hint">
+  Los cinco clientes con más órdenes en todo el histórico. El total gastado incluye los descuentos.
+</p>
+
+@if (report.error(); as error) {
+  <div class="message error" role="alert">
+    {{ errorMessage(error) }}
+    <button mat-button type="button" (click)="report.reload()">Reintentar</button>
+  </div>
+}
+
+@if (report.isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando el reporte" />
+}
+
+@if (report.hasValue()) {
+  <table mat-table [dataSource]="report.value()" class="table">
+    <ng-container matColumnDef="rank">
+      <th mat-header-cell *matHeaderCellDef class="numeric">#</th>
+      <td mat-cell *matCellDef="let row" class="numeric">{{ row.rank }}</td>
+    </ng-container>
+    <ng-container matColumnDef="fullName">
+      <th mat-header-cell *matHeaderCellDef>Cliente</th>
+      <td mat-cell *matCellDef="let row">
+        <a [routerLink]="['/users', row.customerId]">{{ row.fullName }}</a>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="email">
+      <th mat-header-cell *matHeaderCellDef>Correo</th>
+      <td mat-cell *matCellDef="let row">{{ row.email }}</td>
+    </ng-container>
+    <ng-container matColumnDef="orders">
+      <th mat-header-cell *matHeaderCellDef class="numeric">Órdenes</th>
+      <td mat-cell *matCellDef="let row" class="numeric">{{ row.orders | number }}</td>
+    </ng-container>
+    <ng-container matColumnDef="totalSpent">
+      <th mat-header-cell *matHeaderCellDef class="numeric">Total gastado</th>
+      <td mat-cell *matCellDef="let row" class="numeric">{{ row.totalSpent | price }}</td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    <tr class="mat-mdc-row" *matNoDataRow>
+      <td class="mat-mdc-cell empty" [attr.colspan]="columns.length">Todavía no hay órdenes.</td>
+    </tr>
+  </table>
+}

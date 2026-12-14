@@ -31,10 +31,10 @@ Estado:
     `features/catalog` (búsqueda pública y CRUD de productos para `ADMIN`) y
     `features/inventory` (stock y ajustes para `ADMIN`) y `features/orders` (compra manual y
     aleatoria, listado y detalle), con la migración `V5` que copia el SKU y el nombre del
-    producto en cada línea.
+    producto en cada línea, y `features/reports` (los tres reportes para `ADMIN`).
 - **Pendiente:**
   - revisión detallada de `ordering`, `reporting` y `audit` con el dueño;
-  - paso 4: las demás features del frontend: `features/reports` y la consulta de auditoría.
+  - paso 4: la última feature del frontend, la consulta de auditoría.
 
 ## Arquitectura acordada
 
@@ -349,7 +349,9 @@ oficial de componentes visuales).
    aleatoria para `CUSTOMER`, listado y detalle con descuentos. La API se amplió: cada línea
    copia el SKU y el nombre del producto (`V5__order_line_product.sql`) y la orden trae los
    datos del cliente.
-7. El resto de features: `reports` y la consulta de auditoría.
+7. ~~`features/reports`~~ Hecho: los tres reportes como pestañas con ruta propia, para
+   `ADMIN`.
+8. La consulta de auditoría.
 
 ### 5. Entrega
 

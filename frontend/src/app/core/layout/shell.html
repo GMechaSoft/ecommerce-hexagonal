@@ -14,15 +14,15 @@
     }
   </nav>
 
-  <span class="spacer"></span>
-
-  @if (session.currentUser(); as user) {
-    <span class="user" data-testid="current-user">{{ user.fullName }} ({{ user.role }})</span>
-    <button mat-stroked-button type="button" (click)="signOut()">Cerrar sesión</button>
-  } @else {
-    <a mat-button routerLink="/register">Crear cuenta</a>
-    <a mat-flat-button routerLink="/login">Iniciar sesión</a>
-  }
+  <div class="session">
+    @if (session.currentUser(); as user) {
+      <span class="user" data-testid="current-user">{{ user.fullName }} ({{ user.role }})</span>
+      <button mat-stroked-button type="button" (click)="signOut()">Cerrar sesión</button>
+    } @else {
+      <a mat-button routerLink="/register">Crear cuenta</a>
+      <a mat-flat-button routerLink="/login">Iniciar sesión</a>
+    }
+  </div>
 </mat-toolbar>
 
 <main class="content">

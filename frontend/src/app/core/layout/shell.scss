@@ -6,6 +6,11 @@
 
 .toolbar {
   gap: 0.5rem;
+  // The menu grows with each feature: wrap to a second line instead of overlapping.
+  flex-wrap: wrap;
+  height: auto;
+  min-height: var(--mat-toolbar-standard-height, 64px);
+  padding-block: 0.25rem;
 }
 
 .brand {
@@ -17,6 +22,7 @@
 
 .nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.25rem;
 }
 
@@ -24,12 +30,17 @@
   background-color: var(--mat-sys-secondary-container);
 }
 
-.spacer {
-  flex: 1 1 auto;
+.session {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  // Pushes the session to the right, also when it wraps to its own line.
+  margin-left: auto;
 }
 
 .user {
   font: var(--mat-sys-body-medium);
+  white-space: nowrap;
 }
 
 .content {
