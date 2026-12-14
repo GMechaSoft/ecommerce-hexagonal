@@ -28,13 +28,15 @@ Estado:
   - paso 4, decisiones del frontend: estructura, estado, sesión e interfaz (ADR 0010);
   - paso 4, frontend: `core` (sesión, interceptores, guards, layout y CSP), `features/auth`
     (login y registro), `features/users` (gestión de usuarios para `ADMIN`),
-    `features/catalog` (búsqueda pública y CRUD de productos para `ADMIN`) y
-    `features/inventory` (stock y ajustes para `ADMIN`) y `features/orders` (compra manual y
+    `features/catalog` (búsqueda pública y CRUD de productos para `ADMIN`),
+    `features/inventory` (stock y ajustes para `ADMIN`), `features/orders` (compra manual y
     aleatoria, listado y detalle), con la migración `V5` que copia el SKU y el nombre del
-    producto en cada línea, y `features/reports` (los tres reportes para `ADMIN`).
+    producto en cada línea, `features/reports` (los tres reportes para `ADMIN`) y
+    `features/audit` (consulta de la auditoría para `ADMIN`). El paso 4 está completo.
 - **Pendiente:**
   - revisión detallada de `ordering`, `reporting` y `audit` con el dueño;
-  - paso 4: la última feature del frontend, la consulta de auditoría.
+  - ESLint (`angular-eslint`) en el frontend;
+  - paso 5, entrega: datos de ejemplo y video.
 
 ## Arquitectura acordada
 
@@ -351,7 +353,8 @@ oficial de componentes visuales).
    datos del cliente.
 7. ~~`features/reports`~~ Hecho: los tres reportes como pestañas con ruta propia, para
    `ADMIN`.
-8. La consulta de auditoría.
+8. ~~`features/audit`~~ Hecho: la auditoría paginada para `ADMIN`, con filtros de acción,
+   días y actor en la URL.
 
 ### 5. Entrega
 

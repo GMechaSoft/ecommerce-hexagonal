@@ -1,0 +1,124 @@
+<header class="page-header">
+  <h1>Auditoría</h1>
+</header>
+
+<form class="filters" [formGroup]="filters" (ngSubmit)="apply()" novalidate>
+  <mat-form-field>
+    <mat-label>Acción</mat-label>
+    <mat-select formControlName="action">
+      <mat-option value="">Todas</mat-option>
+      @for (action of actions; track action) {
+        <mat-option [value]="action">{{ actionLabel(action) }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field class="day">
+    <mat-label>Desde</mat-label>
+    <input matInput type="date" formControlName="from" />
+  </mat-form-field>
+  <mat-form-field class="day">
+    <mat-label>Hasta</mat-label>
+    <input matInput type="date" formControlName="to" />
+    <mat-hint>Incluido.</mat-hint>
+  </mat-form-field>
+  <div class="filter-actions">
+    <button mat-flat-button type="submit">Buscar</button>
+    <button mat-button type="button" (click)="clear()">Limpiar</button>
+  </div>
+  @if (filters.hasError('dayRange') && filters.touched) {
+    <p class="message error filter-error" role="alert">
+      La fecha inicial no puede ser posterior a la final.
+    </p>
+  }
+</form>
+
+@if (search().actorId; as actorId) {
+  <p class="message info actor-filter">
+    Solo las acciones de {{ actorEmail() ?? actorId }}.
+    <button mat-button type="button" (click)="clearActor()">Ver todos los actores</button>
+  </p>
+}
+
+@if (entries.error(); as error) {
+  <div class="message error" role="alert">
+    {{ errorMessage(error) }}
+    <button mat-button type="button" (click)="entries.reload()">Reintentar</button>
+  </div>
+}
+
+@if (entries.isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando la auditoría" />
+}
+
+@if (entries.hasValue()) {
+  @let page = entries.value();
+  <table mat-table [dataSource]="page.items" class="table">
+    <ng-container matColumnDef="occurredAt">
+      <th mat-header-cell *matHeaderCellDef>Fecha</th>
+      <td mat-cell *matCellDef="let entry" class="nowrap">
+        {{ entry.occurredAt | date: 'dd/MM/yyyy HH:mm:ss' }}
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="action">
+      <th mat-header-cell *matHeaderCellDef>Acción</th>
+      <td mat-cell *matCellDef="let entry">{{ actionLabel(entry.action) }}</td>
+    </ng-container>
+    <ng-container matColumnDef="actor">
+      <th mat-header-cell *matHeaderCellDef>Quién</th>
+      <td mat-cell *matCellDef="let entry">
+        @if (entry.actorId === null) {
+          <span class="muted">Sistema o anónimo</span>
+        } @else {
+          <button
+            mat-button
+            type="button"
+            class="actor"
+            (click)="filterByActor(entry)"
+            [attr.aria-label]="'Filtrar por ' + (entry.actorEmail ?? entry.actorId)"
+          >
+            {{ entry.actorEmail ?? entry.actorId }}
+          </button>
+        }
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="target">
+      <th mat-header-cell *matHeaderCellDef>Sobre</th>
+      <td mat-cell *matCellDef="let entry">
+        @if (targetLink(entry); as link) {
+          <a [routerLink]="link">{{ targetLabel(entry.targetType) }}</a>
+        } @else {
+          <span class="muted">—</span>
+        }
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="details">
+      <th mat-header-cell *matHeaderCellDef>Detalles</th>
+      <td mat-cell *matCellDef="let entry">
+        <dl class="audit-details">
+          @for (detail of detailsOf(entry); track detail.key) {
+            <div>
+              <dt>{{ detail.key }}</dt>
+              <dd>{{ detail.value }}</dd>
+            </div>
+          }
+        </dl>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    <tr class="mat-mdc-row" *matNoDataRow>
+      <td class="mat-mdc-cell empty" [attr.colspan]="columns.length">
+        No hay acciones con estos filtros.
+      </td>
+    </tr>
+  </table>
+  <mat-paginator
+    [length]="page.totalItems"
+    [pageIndex]="page.page"
+    [pageSize]="page.size"
+    [pageSizeOptions]="pageSizeOptions"
+    (page)="changePage($event)"
+    aria-label="Páginas de la auditoría"
+  />
+}

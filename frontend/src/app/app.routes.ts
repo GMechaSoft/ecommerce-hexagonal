@@ -24,6 +24,11 @@ export const routes: Routes = [
     loadChildren: () => import('./features/reports/reports.routes'),
   },
   {
+    path: 'audit',
+    canMatch: [roleGuard('ADMIN')],
+    loadChildren: () => import('./features/audit/audit.routes'),
+  },
+  {
     path: 'users',
     canMatch: [roleGuard('ADMIN')],
     loadChildren: () => import('./features/users/users.routes'),

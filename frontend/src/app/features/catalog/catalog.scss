@@ -1,36 +1,5 @@
 @use '../../shared/page';
 
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 0 1rem;
-  flex-direction: row;
-  margin-bottom: 0.5rem;
-
-  .wide {
-    flex: 1 1 18rem;
-  }
-
-  .narrow {
-    width: 10rem;
-  }
-}
-
-.filter-actions {
-  display: flex;
-  gap: 0.5rem;
-  padding-top: 0.5rem;
-}
-
-.filter-error {
-  flex-basis: 100%;
-}
-
-.numeric {
-  text-align: right;
-}
-
 .description {
   white-space: pre-line;
 }

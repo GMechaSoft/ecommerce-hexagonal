@@ -17,6 +17,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Inventario', path: '/inventory', audience: 'ADMIN' },
   { label: 'Usuarios', path: '/users', audience: 'ADMIN' },
   { label: 'Reportes', path: '/reports', audience: 'ADMIN' },
+  { label: 'Auditoría', path: '/audit', audience: 'ADMIN' },
 ];
 
 export function isVisibleTo(item: NavItem, role: Role | null): boolean {

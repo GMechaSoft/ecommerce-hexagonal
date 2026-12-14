@@ -1,0 +1,44 @@
+@use '../../shared/page';
+
+.day {
+  width: 11rem;
+}
+
+.actor-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+// The email is a filter button, but it reads as text in the table.
+.actor {
+  padding-inline: 0;
+  min-width: 0;
+}
+
+.audit-details {
+  margin: 0;
+  font: var(--mat-sys-body-small);
+
+  div {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  dt {
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  dd {
+    margin: 0;
+    word-break: break-word;
+  }
+}
