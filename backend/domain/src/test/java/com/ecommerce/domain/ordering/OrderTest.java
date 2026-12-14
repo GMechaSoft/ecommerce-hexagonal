@@ -9,7 +9,6 @@ import com.ecommerce.domain.identity.UserId;
 import com.ecommerce.domain.shared.DomainValidationException;
 import com.ecommerce.domain.shared.Money;
 import com.ecommerce.domain.shared.Percentage;
-import com.ecommerce.domain.shared.Quantity;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
@@ -63,8 +62,7 @@ class OrderTest {
     @Test
     void rejectsAProductInTwoLines() {
         var product = ProductId.newId();
-        var lines = List.of(new OrderLine(product, new Quantity(1), Money.of("1")),
-                new OrderLine(product, new Quantity(2), Money.of("1")));
+        var lines = List.of(OrderFixtures.line(product, 1, "1"), OrderFixtures.line(product, 2, "1"));
 
         assertThatThrownBy(() -> create(lines)).isInstanceOf(DomainValidationException.class)
                 .hasMessageContaining("more than one line");

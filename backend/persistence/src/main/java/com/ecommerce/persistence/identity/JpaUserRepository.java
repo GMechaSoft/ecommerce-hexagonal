@@ -8,6 +8,8 @@ import com.ecommerce.domain.identity.UserRepository;
 import com.ecommerce.domain.shared.Page;
 import com.ecommerce.domain.shared.PageRequest;
 import jakarta.persistence.EntityManager;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -25,6 +27,18 @@ public class JpaUserRepository implements UserRepository {
     @Override
     public Optional<User> findById(UserId id) {
         return Optional.ofNullable(entityManager.find(UserEntity.class, id.value())).map(UserMapper::toDomain);
+    }
+
+    @Override
+    public List<User> findAllById(Collection<UserId> ids) {
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        return entityManager.createQuery("SELECT u FROM UserEntity u WHERE u.id IN :ids", UserEntity.class)
+                .setParameter("ids", ids.stream().map(UserId::value).toList())
+                .getResultStream()
+                .map(UserMapper::toDomain)
+                .toList();
     }
 
     @Override

@@ -7,6 +7,7 @@ import com.ecommerce.domain.audit.AuditTarget;
 import com.ecommerce.domain.catalog.Product;
 import com.ecommerce.domain.catalog.ProductRepository;
 import com.ecommerce.domain.identity.UserId;
+import com.ecommerce.domain.identity.UserRepository;
 import com.ecommerce.domain.inventory.InsufficientStockException;
 import com.ecommerce.domain.inventory.StockRepository;
 import com.ecommerce.domain.ordering.DiscountPolicy;
@@ -34,15 +35,17 @@ public class PlaceOrderHandler {
     private final DiscountPolicy discountPolicy;
     private final AuditLog auditLog;
     private final Clock clock;
+    private final OrderResults results;
 
     public PlaceOrderHandler(ProductRepository products, StockRepository stock, OrderRepository orders,
-                             DiscountPolicy discountPolicy, AuditLog auditLog, Clock clock) {
+                             UserRepository users, DiscountPolicy discountPolicy, AuditLog auditLog, Clock clock) {
         this.products = products;
         this.stock = stock;
         this.orders = orders;
         this.discountPolicy = discountPolicy;
         this.auditLog = auditLog;
         this.clock = clock;
+        this.results = new OrderResults(users);
     }
 
     @Transactional
@@ -67,15 +70,16 @@ public class PlaceOrderHandler {
                         "lines", String.valueOf(order.lines().size()),
                         "discountPercentage", String.valueOf(order.discountPercentage().value()),
                         "total", order.total().toString())));
-        return OrderResult.from(order);
+        return results.of(order);
     }
 
-    /** The price is the catalog's at this moment; an inactive product cannot be sold. */
+    /** SKU, name and price are the catalog's at this moment; an inactive product cannot be sold. */
     private OrderLine priced(PlaceOrderCommand.Line line) {
         var product = products.findById(line.productId())
                 .filter(Product::isActive)
                 .orElseThrow(() -> new ProductNotAvailableException(line.productId()));
-        return new OrderLine(product.id(), new Quantity(line.quantity()), product.price());
+        return new OrderLine(product.id(), product.sku(), product.name(), new Quantity(line.quantity()),
+                product.price());
     }
 
     /**

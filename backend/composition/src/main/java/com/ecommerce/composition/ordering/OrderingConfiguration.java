@@ -6,6 +6,7 @@ import com.ecommerce.application.ordering.PlaceOrderHandler;
 import com.ecommerce.application.ordering.PlaceRandomOrderHandler;
 import com.ecommerce.domain.audit.AuditLog;
 import com.ecommerce.domain.catalog.ProductRepository;
+import com.ecommerce.domain.identity.UserRepository;
 import com.ecommerce.domain.inventory.StockRepository;
 import com.ecommerce.domain.ordering.DiscountPolicy;
 import com.ecommerce.domain.ordering.OrderRepository;
@@ -53,8 +54,9 @@ class OrderingConfiguration {
 
     @Bean
     PlaceOrderHandler placeOrderHandler(ProductRepository products, StockRepository stock, OrderRepository orders,
-                                        DiscountPolicy discountPolicy, AuditLog auditLog, Clock clock) {
-        return new PlaceOrderHandler(products, stock, orders, discountPolicy, auditLog, clock);
+                                        UserRepository users, DiscountPolicy discountPolicy, AuditLog auditLog,
+                                        Clock clock) {
+        return new PlaceOrderHandler(products, stock, orders, users, discountPolicy, auditLog, clock);
     }
 
     @Bean
@@ -64,12 +66,12 @@ class OrderingConfiguration {
     }
 
     @Bean
-    GetOrderHandler getOrderHandler(OrderRepository orders) {
-        return new GetOrderHandler(orders);
+    GetOrderHandler getOrderHandler(OrderRepository orders, UserRepository users) {
+        return new GetOrderHandler(orders, users);
     }
 
     @Bean
-    ListOrdersHandler listOrdersHandler(OrderRepository orders) {
-        return new ListOrdersHandler(orders);
+    ListOrdersHandler listOrdersHandler(OrderRepository orders, UserRepository users) {
+        return new ListOrdersHandler(orders, users);
     }
 }

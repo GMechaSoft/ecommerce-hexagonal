@@ -4,6 +4,7 @@ import static com.ecommerce.application.identity.Fixtures.CLOCK;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.ecommerce.application.support.InMemoryUserRepository;
 import com.ecommerce.application.support.RecordingAuditLog;
 import com.ecommerce.domain.audit.AuditAction;
 import com.ecommerce.domain.audit.AuditTarget;

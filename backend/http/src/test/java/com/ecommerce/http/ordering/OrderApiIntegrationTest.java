@@ -54,6 +54,10 @@ class OrderApiIntegrationTest {
         assertThat(placed).bodyJson().extractingPath("$.discounts[0].rule").isEqualTo("PROMOTION_PERIOD");
         assertThat(placed).bodyJson().extractingPath("$.discountAmount").isEqualTo(104.10);
         assertThat(placed).bodyJson().extractingPath("$.total").isEqualTo(936.90);
+        assertThat(placed).bodyJson().extractingPath("$.lines[0].name").isEqualTo("Item");
+        assertThat(placed).bodyJson().extractingPath("$.lines[0].sku").asString().startsWith("O-");
+        assertThat(placed).bodyJson().extractingPath("$.customer.fullName").isEqualTo("Customer");
+        assertThat(placed).bodyJson().extractingPath("$.customer.email").asString().endsWith("@example.com");
         assertThat(stockOf(admin, laptop)).isEqualTo(4);
         assertThat(stockOf(admin, mouse)).isEqualTo(3);
     }

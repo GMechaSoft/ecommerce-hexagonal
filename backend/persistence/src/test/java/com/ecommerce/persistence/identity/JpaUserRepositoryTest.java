@@ -13,6 +13,7 @@ import com.ecommerce.domain.shared.PageRequest;
 import com.ecommerce.persistence.AdaptersTestConfiguration;
 import jakarta.persistence.PersistenceException;
 import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -91,6 +92,22 @@ class JpaUserRepositoryTest {
 
         assertThat(second.items()).extracting(u -> u.email().value()).containsExactly("carla@example.com");
         assertThat(second.totalItems()).isEqualTo(3);
+    }
+
+    @Test
+    void findsSeveralUsersByIdAndSkipsUnknownIds() {
+        var ana = newUser("ana@example.com", Role.CUSTOMER);
+        var bruno = newUser("bruno@example.com", Role.CUSTOMER);
+        users.save(ana);
+        users.save(bruno);
+        users.save(newUser("carla@example.com", Role.CUSTOMER));
+        flushAndClear();
+
+        var found = users.findAllById(List.of(ana.id(), bruno.id(), UserId.newId()));
+
+        assertThat(found).extracting(u -> u.email().value())
+                .containsExactlyInAnyOrder("ana@example.com", "bruno@example.com");
+        assertThat(users.findAllById(List.of())).isEmpty();
     }
 
     @Test

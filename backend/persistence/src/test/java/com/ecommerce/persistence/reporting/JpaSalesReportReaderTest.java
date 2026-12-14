@@ -153,7 +153,8 @@ class JpaSalesReportReaderTest {
 
     private void place(UserId customer, Map<Product, Integer> quantities) {
         var lines = new LinkedHashMap<>(quantities).entrySet().stream()
-                .map(e -> new OrderLine(e.getKey().id(), new Quantity(e.getValue()), e.getKey().price()))
+                .map(e -> new OrderLine(e.getKey().id(), e.getKey().sku(), e.getKey().name(),
+                        new Quantity(e.getValue()), e.getKey().price()))
                 .toList();
         orders.add(Order.create(customer, OrderOrigin.MANUAL, List.copyOf(lines), List.of(), NOW));
     }

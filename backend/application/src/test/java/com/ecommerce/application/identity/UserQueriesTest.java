@@ -3,6 +3,7 @@ package com.ecommerce.application.identity;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.ecommerce.application.support.InMemoryUserRepository;
 import com.ecommerce.domain.identity.Role;
 import com.ecommerce.domain.identity.UserId;
 import com.ecommerce.domain.shared.PageRequest;

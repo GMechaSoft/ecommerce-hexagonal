@@ -93,8 +93,8 @@ Supuestos:
   entera (422) sin descontar nada.
 - **Orden aleatoria:** el sistema elige de 1 a 3 productos activos con stock y de 1 a 3
   unidades de cada uno, nunca más de las que hay. Sin productos disponibles, 422.
-- **Precio:** cada línea copia el precio del catálogo en el momento de la compra; editar el
-  producto después no cambia la orden.
+- **Precio:** cada línea copia el precio, el SKU y el nombre del producto en el momento de la
+  compra; editar o desactivar el producto después no cambia la orden.
 - **Sin cancelación ni edición:** el enunciado no las pide. Una orden es inmutable una vez
   creada.
 - **Auditoría:** cada orden registra `ORDER_PLACED` con el origen, el número de líneas, el

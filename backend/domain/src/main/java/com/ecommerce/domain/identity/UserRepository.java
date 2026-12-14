@@ -2,12 +2,17 @@ package com.ecommerce.domain.identity;
 
 import com.ecommerce.domain.shared.Page;
 import com.ecommerce.domain.shared.PageRequest;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 /** Stores users. Implemented in {@code persistence}. */
 public interface UserRepository {
 
     Optional<User> findById(UserId id);
+
+    /** The users with these ids, in no particular order; ids without a user are skipped. */
+    List<User> findAllById(Collection<UserId> ids);
 
     Optional<User> findByEmail(Email email);
 

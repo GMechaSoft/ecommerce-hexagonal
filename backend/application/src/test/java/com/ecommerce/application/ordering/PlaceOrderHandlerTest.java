@@ -2,12 +2,15 @@ package com.ecommerce.application.ordering;
 
 import static com.ecommerce.application.ordering.OrderingFixtures.CLOCK;
 import static com.ecommerce.application.ordering.OrderingFixtures.CUSTOMER;
+import static com.ecommerce.application.ordering.OrderingFixtures.CUSTOMER_USER;
 import static com.ecommerce.application.ordering.OrderingFixtures.NOW;
 import static com.ecommerce.application.ordering.OrderingFixtures.POLICY;
 import static com.ecommerce.application.ordering.OrderingFixtures.pastOrder;
 import static com.ecommerce.application.ordering.OrderingFixtures.product;
+import static com.ecommerce.application.ordering.OrderingFixtures.users;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 import com.ecommerce.application.support.InMemoryProductRepository;
 import com.ecommerce.application.support.InMemoryStock;
@@ -39,8 +42,8 @@ class PlaceOrderHandlerTest {
     private final InMemoryOrders orders = new InMemoryOrders();
     private final RecordingAuditLog auditLog = new RecordingAuditLog();
     private final List<ProductId> decreased = new ArrayList<>();
-    private final PlaceOrderHandler handler = new PlaceOrderHandler(products, recordingDecreases(), orders, POLICY,
-            auditLog, CLOCK);
+    private final PlaceOrderHandler handler = new PlaceOrderHandler(products, recordingDecreases(), orders,
+            users(CUSTOMER_USER), POLICY, auditLog, CLOCK);
 
     private final Product laptop = inStock(product("LAP-1", "1000.00"), 5);
     private final Product mouse = inStock(product("MOU-1", "20.50"), 5);
@@ -51,6 +54,9 @@ class PlaceOrderHandlerTest {
 
         assertThat(result.lines()).extracting(OrderResult.Line::unitPrice)
                 .containsExactly(new BigDecimal("1000.00"), new BigDecimal("20.50"));
+        assertThat(result.lines()).extracting(OrderResult.Line::sku, OrderResult.Line::name)
+                .containsExactly(tuple("LAP-1", "Product LAP-1"), tuple("MOU-1", "Product MOU-1"));
+        assertThat(result.customer()).isEqualTo(new OrderResult.Customer(CUSTOMER, "ana@example.com", "Ana Pérez"));
         assertThat(result.subtotal()).isEqualByComparingTo("1041.00");
         assertThat(result.origin()).isEqualTo(OrderOrigin.MANUAL);
         assertThat(stock.units(laptop.id())).isEqualTo(4);

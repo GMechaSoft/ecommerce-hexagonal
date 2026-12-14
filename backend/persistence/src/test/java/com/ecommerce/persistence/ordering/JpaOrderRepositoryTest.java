@@ -57,8 +57,7 @@ class JpaOrderRepositoryTest {
         var laptop = product("LAP-1", "1000.00");
         var mouse = product("MOU-1", "20.50");
         var order = Order.create(customer, OrderOrigin.RANDOM,
-                List.of(new OrderLine(mouse.id(), new Quantity(2), mouse.price()),
-                        new OrderLine(laptop.id(), new Quantity(1), laptop.price())),
+                List.of(line(mouse, 2), line(laptop, 1)),
                 List.of(new AppliedDiscount(DiscountRule.PROMOTION_PERIOD, new Percentage(10)),
                         new AppliedDiscount(DiscountRule.RANDOM_ORDER, new Percentage(50))),
                 NOW);
@@ -106,7 +105,7 @@ class JpaOrderRepositoryTest {
 
     private Order place(UserId customer, Product product, Instant placedAt) {
         var order = Order.create(customer, OrderOrigin.MANUAL,
-                List.of(new OrderLine(product.id(), new Quantity(1), product.price())), List.of(), placedAt);
+                List.of(line(product, 1)), List.of(), placedAt);
         orders.add(order);
         return order;
     }
@@ -127,5 +126,9 @@ class JpaOrderRepositoryTest {
     private void flushAndClear() {
         entityManager.flush();
         entityManager.clear();
+    }
+
+    private static OrderLine line(Product product, int quantity) {
+        return new OrderLine(product.id(), product.sku(), product.name(), new Quantity(quantity), product.price());
     }
 }

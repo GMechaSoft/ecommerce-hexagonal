@@ -2,8 +2,10 @@ package com.ecommerce.application.ordering;
 
 import static com.ecommerce.application.ordering.OrderingFixtures.CLOCK;
 import static com.ecommerce.application.ordering.OrderingFixtures.CUSTOMER;
+import static com.ecommerce.application.ordering.OrderingFixtures.CUSTOMER_USER;
 import static com.ecommerce.application.ordering.OrderingFixtures.POLICY;
 import static com.ecommerce.application.ordering.OrderingFixtures.product;
+import static com.ecommerce.application.ordering.OrderingFixtures.users;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
@@ -36,7 +38,8 @@ class PlaceRandomOrderHandlerTest {
                 requestedCounts.add(count);
                 return available.stream().limit(count).toList();
             },
-            new PlaceOrderHandler(products, stock, new InMemoryOrders(), POLICY, new RecordingAuditLog(), CLOCK),
+            new PlaceOrderHandler(products, stock, new InMemoryOrders(), users(CUSTOMER_USER), POLICY,
+                    new RecordingAuditLog(), CLOCK),
             random);
 
     @Test

@@ -1,12 +1,17 @@
 package com.ecommerce.application.ordering;
 
 import static com.ecommerce.application.ordering.OrderingFixtures.CUSTOMER;
+import static com.ecommerce.application.ordering.OrderingFixtures.CUSTOMER_USER;
 import static com.ecommerce.application.ordering.OrderingFixtures.NOW;
+import static com.ecommerce.application.ordering.OrderingFixtures.customer;
 import static com.ecommerce.application.ordering.OrderingFixtures.pastOrder;
 import static com.ecommerce.application.ordering.OrderingFixtures.product;
+import static com.ecommerce.application.ordering.OrderingFixtures.users;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.ecommerce.application.support.InMemoryUserRepository;
+import com.ecommerce.domain.identity.User;
 import com.ecommerce.domain.identity.UserId;
 import com.ecommerce.domain.ordering.Order;
 import com.ecommerce.domain.ordering.OrderId;
@@ -16,12 +21,14 @@ import org.junit.jupiter.api.Test;
 
 class OrderQueriesTest {
 
-    private static final UserId OTHER_CUSTOMER = UserId.newId();
+    private static final User OTHER_CUSTOMER_USER = customer("luis@example.com", "Luis Gómez");
+    private static final UserId OTHER_CUSTOMER = OTHER_CUSTOMER_USER.id();
     private static final UserId ADMIN = UserId.newId();
 
     private final InMemoryOrders orders = new InMemoryOrders();
-    private final GetOrderHandler getOrder = new GetOrderHandler(orders);
-    private final ListOrdersHandler listOrders = new ListOrdersHandler(orders);
+    private final InMemoryUserRepository users = users(CUSTOMER_USER, OTHER_CUSTOMER_USER);
+    private final GetOrderHandler getOrder = new GetOrderHandler(orders, users);
+    private final ListOrdersHandler listOrders = new ListOrdersHandler(orders, users);
 
     private final Order older = placed(CUSTOMER, Duration.ofDays(2));
     private final Order newer = placed(CUSTOMER, Duration.ofDays(1));
@@ -29,7 +36,11 @@ class OrderQueriesTest {
 
     @Test
     void aCustomerSeesTheirOwnOrder() {
-        assertThat(getOrder.handle(new GetOrderQuery(older.id(), CUSTOMER, false)).id()).isEqualTo(older.id());
+        var result = getOrder.handle(new GetOrderQuery(older.id(), CUSTOMER, false));
+
+        assertThat(result.id()).isEqualTo(older.id());
+        assertThat(result.customer().fullName()).isEqualTo("Ana Pérez");
+        assertThat(result.lines().getFirst().sku()).isEqualTo("LAP-1");
     }
 
     @Test
@@ -58,6 +69,8 @@ class OrderQueriesTest {
         var page = listOrders.handle(new ListOrdersQuery(ADMIN, true, new PageRequest(0, 10)));
 
         assertThat(page.items()).extracting(OrderResult::id).containsExactly(othersOrder.id(), newer.id(), older.id());
+        assertThat(page.items()).extracting(result -> result.customer().email())
+                .containsExactly("luis@example.com", "ana@example.com", "ana@example.com");
     }
 
     private Order placed(UserId customer, Duration ago) {

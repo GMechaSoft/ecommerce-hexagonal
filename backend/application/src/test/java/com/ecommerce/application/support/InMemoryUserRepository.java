@@ -1,4 +1,4 @@
-package com.ecommerce.application.identity;
+package com.ecommerce.application.support;
 
 import com.ecommerce.domain.identity.Email;
 import com.ecommerce.domain.identity.Role;
@@ -7,18 +7,21 @@ import com.ecommerce.domain.identity.UserId;
 import com.ecommerce.domain.identity.UserRepository;
 import com.ecommerce.domain.shared.Page;
 import com.ecommerce.domain.shared.PageRequest;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 /** Fake repository for handler tests. Keeps the same instances, as a persistence context would. */
-final class InMemoryUserRepository implements UserRepository {
+public final class InMemoryUserRepository implements UserRepository {
 
     private final Map<UserId, User> users = new LinkedHashMap<>();
-    int saves;
+    public int saves;
 
-    User add(User user) {
+    public User add(User user) {
         users.put(user.id(), user);
         return user;
     }
@@ -26,6 +29,11 @@ final class InMemoryUserRepository implements UserRepository {
     @Override
     public Optional<User> findById(UserId id) {
         return Optional.ofNullable(users.get(id));
+    }
+
+    @Override
+    public List<User> findAllById(Collection<UserId> ids) {
+        return ids.stream().map(users::get).filter(Objects::nonNull).toList();
     }
 
     @Override

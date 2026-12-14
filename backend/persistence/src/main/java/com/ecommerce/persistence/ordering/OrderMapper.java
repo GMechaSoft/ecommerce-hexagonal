@@ -1,6 +1,7 @@
 package com.ecommerce.persistence.ordering;
 
 import com.ecommerce.domain.catalog.ProductId;
+import com.ecommerce.domain.catalog.Sku;
 import com.ecommerce.domain.identity.UserId;
 import com.ecommerce.domain.ordering.AppliedDiscount;
 import com.ecommerce.domain.ordering.DiscountRule;
@@ -29,8 +30,8 @@ final class OrderMapper {
                 entity.placedAt,
                 OrderOrigin.valueOf(entity.origin),
                 entity.lines.stream()
-                        .map(line -> new OrderLine(new ProductId(line.productId), new Quantity(line.quantity),
-                                new Money(line.unitPrice)))
+                        .map(line -> new OrderLine(new ProductId(line.productId), new Sku(line.sku),
+                                line.productName, new Quantity(line.quantity), new Money(line.unitPrice)))
                         .toList(),
                 entity.discounts.stream()
                         .map(discount -> new AppliedDiscount(DiscountRule.valueOf(discount.rule),
@@ -53,8 +54,8 @@ final class OrderMapper {
         entity.discountAmount = order.discountAmount().amount();
         entity.total = order.total().amount();
         entity.lines = new ArrayList<>(order.lines().stream()
-                .map(line -> new OrderLineEmbeddable(line.productId().value(), line.quantity().units(),
-                        line.unitPrice().amount()))
+                .map(line -> new OrderLineEmbeddable(line.productId().value(), line.sku().value(),
+                        line.productName(), line.quantity().units(), line.unitPrice().amount()))
                 .toList());
         entity.discounts = new ArrayList<>(order.discounts().stream()
                 .map(discount -> new OrderDiscountEmbeddable(discount.rule().name(), discount.percentage().value()))

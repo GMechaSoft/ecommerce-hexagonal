@@ -67,6 +67,18 @@ class OrderingSchemaTest {
     }
 
     @Test
+    void rejectsALineSkuThatTheCatalogWouldReject() {
+        var orderId = order("10.00", 0, "0.00", "10.00");
+        assertViolates("ck_order_line_sku_format", () -> line(orderId, 0, 1, "lap 1", "Laptop"));
+    }
+
+    @Test
+    void rejectsABlankProductNameInALine() {
+        var orderId = order("10.00", 0, "0.00", "10.00");
+        assertViolates("ck_order_line_product_name_not_blank", () -> line(orderId, 0, 1, "LAP-1", "  "));
+    }
+
+    @Test
     void rejectsTheSameProductTwiceInAnOrder() {
         var orderId = order("10.00", 0, "0.00", "10.00");
         line(orderId, 0, 1);
@@ -97,12 +109,16 @@ class OrderingSchemaTest {
     }
 
     private void line(UUID orderId, int lineNo, int quantity) {
+        line(orderId, lineNo, quantity, "LAP-1", "Laptop");
+    }
+
+    private void line(UUID orderId, int lineNo, int quantity, String sku, String productName) {
         jdbc.sql("""
-                        INSERT INTO order_line (order_id, line_no, product_id, quantity, unit_price)
-                        VALUES (:orderId, :lineNo, :productId, :quantity, 10)
+                        INSERT INTO order_line (order_id, line_no, product_id, sku, product_name, quantity, unit_price)
+                        VALUES (:orderId, :lineNo, :productId, :sku, :productName, :quantity, 10)
                         """)
                 .param("orderId", orderId).param("lineNo", lineNo).param("productId", productId)
-                .param("quantity", quantity).update();
+                .param("sku", sku).param("productName", productName).param("quantity", quantity).update();
     }
 
     private static void assertViolates(String constraint, Runnable insert) {
