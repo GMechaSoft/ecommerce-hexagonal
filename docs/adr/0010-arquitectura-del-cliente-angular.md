@@ -220,6 +220,12 @@ Los componentes de presentación simples no llevan prueba.
 - El estado se entiende leyendo un servicio por feature, sin librería de estado.
 - El token en `sessionStorage` queda expuesto a un ataque XSS; la CSP y el saneado de Angular
   lo reducen, y la cookie `HttpOnly` queda como evolución documentada.
+- Desactivar a un usuario no corta un JWT ya emitido: el login lo rechaza, pero el backend
+  valida cada petición solo por la firma y la caducidad del token, así que el usuario
+  conserva el acceso hasta que este caduque (como mucho una hora). Es el precio de un token
+  sin estado (el servidor no guarda sesiones). Si hiciera falta cortar el acceso al momento:
+  comprobar `enabled` en cada petición (una consulta más por petición), una lista de tokens
+  revocados, o tokens de pocos minutos con *refresh token*.
 - La CSP solo se aplica a través de nginx: los problemas que cause aparecen con la aplicación
   en contenedores, no con `ng serve`.
 - Angular Material fija el aspecto visual y añade peso al build, controlado por los
