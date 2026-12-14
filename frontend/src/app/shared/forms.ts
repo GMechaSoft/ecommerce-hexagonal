@@ -5,6 +5,35 @@ import { AbstractControl, FormGroup, ValidationErrors, ValidatorFn } from '@angu
 export const notBlank: ValidatorFn = (control) =>
   typeof control.value === 'string' && control.value.trim() === '' ? { blank: true } : null;
 
+/** An amount of money as the backend accepts it: up to ten digits and two decimals. */
+export const AMOUNT_PATTERN = /^\d{1,10}(\.\d{1,2})?$/;
+
+/** Like `Money` in the backend: `12`, `12.5` or `12.50`; an empty field is left to `required`. */
+export const amount: ValidatorFn = (control) =>
+  isEmpty(control.value) || AMOUNT_PATTERN.test(String(control.value).trim())
+    ? null
+    : { amount: true };
+
+/** For prices: the amount must be greater than zero. Use it together with `amount`. */
+export const positiveAmount: ValidatorFn = (control) =>
+  isEmpty(control.value) || Number(control.value) > 0 ? null : { notPositive: true };
+
+/** A whole number without sign or decimals, such as a quantity. */
+export const wholeNumber: ValidatorFn = (control) =>
+  isEmpty(control.value) || /^\d+$/.test(String(control.value).trim())
+    ? null
+    : { wholeNumber: true };
+
+/** Turns the text of an optional field into the value to send: `null` when it is blank. */
+export function textOrNull(value: string | null): string | null {
+  const trimmed = value?.trim() ?? '';
+  return trimmed === '' ? null : trimmed;
+}
+
+function isEmpty(value: unknown): boolean {
+  return value === null || value === undefined || String(value).trim() === '';
+}
+
 /** On a confirmation field: it must repeat the `password` field of the same form. */
 export const matchesPassword: ValidatorFn = (control) => {
   const password: unknown = control.parent?.get('password')?.value;
@@ -35,6 +64,18 @@ export function fieldError(control: AbstractControl): string | null {
   }
   if (errors['passwordMismatch']) {
     return 'Las contraseñas no coinciden.';
+  }
+  if (errors['amount']) {
+    return 'Escribe un importe con hasta dos decimales, con punto y sin separador de miles.';
+  }
+  if (errors['notPositive']) {
+    return 'Debe ser mayor que 0.';
+  }
+  if (errors['wholeNumber']) {
+    return 'Escribe un número entero, sin decimales.';
+  }
+  if (errors['max']) {
+    return `Debe ser como máximo ${errors['max'].max}.`;
   }
   if (errors['email']) {
     return 'Escribe un email válido.';

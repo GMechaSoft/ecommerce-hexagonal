@@ -5,15 +5,6 @@ describe('UserCreatePage', () => {
 
   afterEach(() => t.backend.verify());
 
-  async function chooseRole(label: string): Promise<void> {
-    t.page().querySelector<HTMLElement>('mat-select')?.click();
-    await t.settle();
-    [...document.querySelectorAll<HTMLElement>('mat-option')]
-      .find((option) => option.textContent?.includes(label))
-      ?.click();
-    await t.settle();
-  }
-
   async function fill(): Promise<void> {
     t.type('fullName', ' Luis Gómez ');
     t.type('email', ' luis@example.com ');
@@ -41,7 +32,7 @@ describe('UserCreatePage', () => {
   it('creates the user and opens it', async () => {
     t = await openUsersPage('/users/new');
     await fill();
-    await chooseRole('Administrador');
+    await t.choose('role', 'Administrador');
 
     await submit();
     const request = await t.request('/api/users');
@@ -61,7 +52,7 @@ describe('UserCreatePage', () => {
   it('shows an email already in use next to the field', async () => {
     t = await openUsersPage('/users/new');
     await fill();
-    await chooseRole('Cliente');
+    await t.choose('role', 'Cliente');
 
     await submit();
     (await t.request('/api/users')).flush(

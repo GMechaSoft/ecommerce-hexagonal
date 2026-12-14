@@ -1,0 +1,51 @@
+<header class="page-header">
+  <h1>Producto</h1>
+  <a mat-button routerLink="..">Volver a los productos</a>
+</header>
+
+@if (product.isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando el producto" />
+}
+
+@if (product.error(); as error) {
+  <p class="message error" role="alert">{{ loadErrorMessage(error) }}</p>
+}
+
+@if (product.hasValue()) {
+  @let current = product.value();
+  <mat-card class="card" appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>
+        <h2 class="card-title">{{ current.name }}</h2>
+      </mat-card-title>
+      <mat-card-subtitle>{{ current.sku }}</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      @if (errorMessage(); as message) {
+        <p class="message error" role="alert">{{ message }}</p>
+      }
+      <dl class="details">
+        <dt>Precio</dt>
+        <dd data-testid="price">{{ current.price | price }}</dd>
+        <dt>Categoría</dt>
+        <dd>{{ current.category }}</dd>
+        <dt>Descripción</dt>
+        <dd class="description">{{ current.description ?? 'Sin descripción.' }}</dd>
+        @if (isAdmin()) {
+          <dt>Estado</dt>
+          <dd data-testid="status">{{ current.active ? 'Activo' : 'Inactivo' }}</dd>
+          <dt>Creado</dt>
+          <dd>{{ current.createdAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+        }
+      </dl>
+    </mat-card-content>
+    @if (isAdmin()) {
+      <mat-card-actions align="end">
+        <a mat-button routerLink="edit">Editar</a>
+        <button mat-flat-button type="button" [disabled]="saving()" (click)="toggleStatus(current)">
+          {{ current.active ? 'Desactivar' : 'Activar' }}
+        </button>
+      </mat-card-actions>
+    }
+  </mat-card>
+}

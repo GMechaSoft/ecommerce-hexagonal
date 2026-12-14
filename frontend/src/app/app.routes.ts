@@ -7,6 +7,7 @@ import { NotFoundPage } from './core/layout/not-found-page';
 export const routes: Routes = [
   { path: '', pathMatch: 'full', component: HomePage, title: 'Inicio · E-commerce' },
   { path: '', loadChildren: () => import('./features/auth/auth.routes') },
+  { path: 'products', loadChildren: () => import('./features/catalog/catalog.routes') },
   {
     path: 'users',
     canMatch: [roleGuard('ADMIN')],

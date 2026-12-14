@@ -1,0 +1,112 @@
+<header class="page-header">
+  <h1>Productos</h1>
+  @if (isAdmin()) {
+    <a mat-flat-button routerLink="new">Nuevo producto</a>
+  }
+</header>
+
+<form class="filters" [formGroup]="filters" (ngSubmit)="apply()" novalidate>
+  <mat-form-field class="wide">
+    <mat-label>Buscar</mat-label>
+    <input matInput formControlName="text" />
+    <mat-hint>En el SKU, el nombre o la descripción.</mat-hint>
+    <mat-error>{{ fieldError(filters.controls.text) }}</mat-error>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>Categoría</mat-label>
+    <input matInput formControlName="category" />
+    <mat-error>{{ fieldError(filters.controls.category) }}</mat-error>
+  </mat-form-field>
+  <mat-form-field class="narrow">
+    <mat-label>Precio mínimo</mat-label>
+    <input matInput formControlName="minPrice" inputmode="decimal" />
+    <mat-error>{{ fieldError(filters.controls.minPrice) }}</mat-error>
+  </mat-form-field>
+  <mat-form-field class="narrow">
+    <mat-label>Precio máximo</mat-label>
+    <input matInput formControlName="maxPrice" inputmode="decimal" />
+    <mat-error>{{ fieldError(filters.controls.maxPrice) }}</mat-error>
+  </mat-form-field>
+  @if (isAdmin()) {
+    <mat-form-field class="narrow">
+      <mat-label>Estado</mat-label>
+      <mat-select formControlName="status">
+        @for (status of statuses; track status) {
+          <mat-option [value]="status">{{ statusLabel(status) }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+  <mat-form-field>
+    <mat-label>Ordenar por</mat-label>
+    <mat-select formControlName="sort" (selectionChange)="apply()">
+      @for (sort of sorts; track sort) {
+        <mat-option [value]="sort">{{ sortLabel(sort) }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <div class="filter-actions">
+    <button mat-flat-button type="submit">Buscar</button>
+    <button mat-button type="button" (click)="clear()">Limpiar</button>
+  </div>
+  @if (filters.hasError('priceRange') && filters.touched) {
+    <p class="message error filter-error" role="alert">
+      El precio mínimo no puede ser mayor que el máximo.
+    </p>
+  }
+</form>
+
+@if (products.error(); as error) {
+  <div class="message error" role="alert">
+    {{ errorMessage(error) }}
+    <button mat-button type="button" (click)="products.reload()">Reintentar</button>
+  </div>
+}
+
+@if (products.isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando productos" />
+}
+
+@if (products.hasValue()) {
+  @let page = products.value();
+  <table mat-table [dataSource]="page.items" class="table">
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef>Nombre</th>
+      <td mat-cell *matCellDef="let product">
+        <a [routerLink]="product.id">{{ product.name }}</a>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="sku">
+      <th mat-header-cell *matHeaderCellDef>SKU</th>
+      <td mat-cell *matCellDef="let product">{{ product.sku }}</td>
+    </ng-container>
+    <ng-container matColumnDef="category">
+      <th mat-header-cell *matHeaderCellDef>Categoría</th>
+      <td mat-cell *matCellDef="let product">{{ product.category }}</td>
+    </ng-container>
+    <ng-container matColumnDef="price">
+      <th mat-header-cell *matHeaderCellDef class="numeric">Precio</th>
+      <td mat-cell *matCellDef="let product" class="numeric">{{ product.price | price }}</td>
+    </ng-container>
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef>Estado</th>
+      <td mat-cell *matCellDef="let product">{{ product.active ? 'Activo' : 'Inactivo' }}</td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns()"></tr>
+    <tr class="mat-mdc-row" *matNoDataRow>
+      <td class="mat-mdc-cell empty" [attr.colspan]="columns().length">
+        No hay productos que coincidan con la búsqueda.
+      </td>
+    </tr>
+  </table>
+  <mat-paginator
+    [length]="page.totalItems"
+    [pageIndex]="page.page"
+    [pageSize]="page.size"
+    [pageSizeOptions]="pageSizeOptions"
+    (page)="changePage($event)"
+    aria-label="Páginas de productos"
+  />
+}

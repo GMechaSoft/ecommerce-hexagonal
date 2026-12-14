@@ -1,0 +1,75 @@
+<header class="page-header">
+  <h1>{{ isEdit() ? 'Editar producto' : 'Nuevo producto' }}</h1>
+</header>
+
+@if (product.isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando el producto" />
+}
+
+@if (product.error(); as error) {
+  <p class="message error" role="alert">{{ loadErrorMessage(error) }}</p>
+} @else if (!isEdit() || product.hasValue()) {
+  <mat-card class="card" appearance="outlined">
+    <mat-card-content>
+      @if (errorMessage(); as message) {
+        <p class="message error" role="alert">{{ message }}</p>
+      }
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <mat-form-field>
+          <mat-label>SKU</mat-label>
+          <input matInput formControlName="sku" autocomplete="off" required />
+          @if (!isEdit()) {
+            <mat-hint>Letras, números y guiones. No se puede cambiar después.</mat-hint>
+          }
+          <mat-error>
+            @if (form.controls.sku.hasError('sku')) {
+              Usa de 2 a {{ limits.skuMaxLength }} letras, números o guiones, empezando por letra o
+              número.
+            } @else {
+              {{ fieldError(form.controls.sku) }}
+            }
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Nombre</mat-label>
+          <input matInput formControlName="name" autocomplete="off" required />
+          <mat-error>{{ fieldError(form.controls.name) }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Categoría</mat-label>
+          <input matInput formControlName="category" autocomplete="off" required />
+          <mat-error>{{ fieldError(form.controls.category) }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Precio</mat-label>
+          <input matInput formControlName="price" inputmode="decimal" required />
+          <mat-hint>Con punto decimal, por ejemplo 1250.50.</mat-hint>
+          <mat-error>{{ fieldError(form.controls.price) }}</mat-error>
+        </mat-form-field>
+        @if (!isEdit()) {
+          <mat-form-field>
+            <mat-label>Stock inicial</mat-label>
+            <input matInput formControlName="initialStock" inputmode="numeric" required />
+            <mat-hint>Después se ajusta desde el inventario.</mat-hint>
+            <mat-error>{{ fieldError(form.controls.initialStock) }}</mat-error>
+          </mat-form-field>
+        }
+        <mat-form-field>
+          <mat-label>Descripción (opcional)</mat-label>
+          <textarea matInput formControlName="description" rows="4"></textarea>
+          <mat-error>{{ fieldError(form.controls.description) }}</mat-error>
+        </mat-form-field>
+        <div class="actions">
+          <a mat-button routerLink="..">Cancelar</a>
+          <button mat-flat-button type="submit" [disabled]="submitting()">
+            @if (submitting()) {
+              Guardando…
+            } @else {
+              {{ isEdit() ? 'Guardar cambios' : 'Crear producto' }}
+            }
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}

@@ -1,5 +1,14 @@
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { fieldError, matchesPassword, notBlank, showServerErrors } from './forms';
+import {
+  amount,
+  fieldError,
+  matchesPassword,
+  notBlank,
+  positiveAmount,
+  showServerErrors,
+  textOrNull,
+  wholeNumber,
+} from './forms';
 
 describe('notBlank', () => {
   it.each(['', '   '])('rejects %j', (value) => {
@@ -8,6 +17,46 @@ describe('notBlank', () => {
 
   it('accepts text', () => {
     expect(notBlank(new FormControl(' Ana '))).toBeNull();
+  });
+});
+
+describe('amount', () => {
+  it.each(['', '12', '12.5', '12.50', '9999999999.99'])('accepts %j', (value) => {
+    expect(amount(new FormControl(value))).toBeNull();
+  });
+
+  it.each(['-1', '1.234', '1,50', '1e3', 'abc', '10000000000'])('rejects %j', (value) => {
+    expect(amount(new FormControl(value))).toEqual({ amount: true });
+  });
+});
+
+describe('positiveAmount', () => {
+  it('rejects zero', () => {
+    expect(positiveAmount(new FormControl('0.00'))).toEqual({ notPositive: true });
+  });
+
+  it('accepts a positive amount', () => {
+    expect(positiveAmount(new FormControl('0.01'))).toBeNull();
+  });
+});
+
+describe('wholeNumber', () => {
+  it.each(['0', '25'])('accepts %j', (value) => {
+    expect(wholeNumber(new FormControl(value))).toBeNull();
+  });
+
+  it.each(['-1', '1.5', 'x'])('rejects %j', (value) => {
+    expect(wholeNumber(new FormControl(value))).toEqual({ wholeNumber: true });
+  });
+});
+
+describe('textOrNull', () => {
+  it('sends a blank optional field as null', () => {
+    expect(textOrNull('   ')).toBeNull();
+  });
+
+  it('trims the text', () => {
+    expect(textOrNull(' Cable USB ')).toBe('Cable USB');
   });
 });
 
@@ -50,6 +99,8 @@ describe('fieldError', () => {
     [control('ana', Validators.email), 'Escribe un email válido.'],
     [control('abc', Validators.minLength(8)), 'Debe tener al menos 8 caracteres.'],
     [control('abcdef', Validators.maxLength(5)), 'Debe tener como máximo 5 caracteres.'],
+    [control('12', Validators.max(10)), 'Debe ser como máximo 10.'],
+    [control('0', positiveAmount), 'Debe ser mayor que 0.'],
   ])('explains the error of %#', (field, message) => {
     expect(fieldError(field)).toBe(message);
   });

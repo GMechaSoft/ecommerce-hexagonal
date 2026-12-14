@@ -12,6 +12,7 @@ export interface NavItem {
 /** The main menu. Each feature adds its entry when its routes exist. */
 export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Inicio', path: '/', audience: 'everyone' },
+  { label: 'Productos', path: '/products', audience: 'everyone' },
   { label: 'Usuarios', path: '/users', audience: 'ADMIN' },
 ];
 
