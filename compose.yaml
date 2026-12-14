@@ -24,16 +24,29 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      APP_JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      # First administrator, created on startup when none exists; empty skips it.
+      APP_BOOTSTRAP_ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      APP_BOOTSTRAP_ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     depends_on:
       db:
         condition: service_healthy
+    # /actuator/health is public and shows no details. BusyBox wget ships with the Alpine JRE.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
 
   frontend:
     build: ./frontend
     ports:
       - "${FRONTEND_PORT:-8090}:80"
+    # Waits for a healthy backend, so /api does not answer 502 while it starts.
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
   # Development only (profile "tools"): web UI to inspect the database at
   # http://localhost:5051, with the server already registered and connected.

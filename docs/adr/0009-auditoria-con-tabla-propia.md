@@ -29,10 +29,11 @@ condiciones que afectan al mecanismo:
   - `action`: un enum `AuditAction` (`USER_REGISTERED`, `LOGIN_SUCCEEDED`, `LOGIN_FAILED`,
     `PRODUCT_CREATED`, `PRODUCT_UPDATED`, `STOCK_ADJUSTED`, `ORDER_PLACED`, …), que crece con
     cada feature;
-  - `targetType` y `targetId`: sobre qué recurso se actuó; `null` si la acción no tiene
-    recurso;
-  - `details`: texto JSON opcional con los datos relevantes de la acción (por ejemplo, la
-    cantidad ajustada). Nunca contraseñas, tokens ni datos que no hagan falta.
+  - `target`: sobre qué recurso se actuó, un `AuditTarget` con tipo e id que van siempre
+    juntos (columnas `target_type` y `target_id`); `null` si la acción no tiene recurso;
+  - `details`: un mapa de texto con los datos relevantes de la acción (por ejemplo, la
+    cantidad ajustada). El adaptador lo guarda como `jsonb`, o `null` si está vacío. Nunca
+    contraseñas, tokens ni datos que no hagan falta.
 
 ### Puerto en `domain`, escritura explícita en los handlers
 
@@ -42,7 +43,9 @@ condiciones que afectan al mecanismo:
   `requestedBy` del comando, **dentro de su misma transacción**: si el cambio se revierte, el
   registro también, y no queda auditada una acción que no ocurrió.
 - **Excepción, el login fallido:** el error revierte la transacción del handler, así que ese
-  registro se guarda en una transacción propia (`REQUIRES_NEW` en el adaptador de ese caso).
+  registro se guarda en una transacción propia. El puerto tiene un segundo método,
+  `recordIndependently(AuditEntry)`, que el adaptador implementa con `REQUIRES_NEW`;
+  `record` usa `MANDATORY` y falla si se llama fuera de una transacción.
 - Las pruebas de los handlers verifican el registro con un `AuditLog` falso.
 
 ### Persistencia

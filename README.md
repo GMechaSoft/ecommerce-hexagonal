@@ -50,13 +50,36 @@ Las decisiones y sus motivos están en los [ADR](docs/adr/README.md).
 ## Ejecución con Docker
 
 ```bash
-cp .env.example .env      # credenciales de la base de datos; cambiar la contraseña
+cp .env.example .env      # credenciales, secreto JWT y primer administrador; cambiarlos
 docker compose up --build
 ```
 
 La aplicación queda en <http://localhost:8090>. El puerto se cambia con `FRONTEND_PORT` en
 `.env`. Solo se publica el frontend: el backend y la base de datos no son accesibles desde el
-host.
+host. El frontend espera a que el backend responda en `/actuator/health`.
+
+Variables de `.env` del backend:
+
+| Variable | Uso |
+|---|---|
+| `JWT_SECRET` | Clave HS256 de los tokens, de al menos 32 bytes (`openssl rand -base64 48`). Sin ella el backend no arranca. |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Primer `ADMIN`, creado al arrancar si no existe ninguno. Vacías, no se crea. |
+
+## API
+
+Bajo `/api`, con JSON. Los errores responden `application/problem+json` (RFC 9457).
+
+| Método y ruta | Acceso | Qué hace |
+|---|---|---|
+| `POST /api/auth/register` | Público | Registra un `CUSTOMER`. |
+| `POST /api/auth/login` | Público | Devuelve `accessToken` (JWT de una hora), `expiresAt` y el usuario. |
+| `GET /api/users/me` | Autenticado | La cuenta del usuario del token. |
+| `GET /api/users?page=0&size=20` | `ADMIN` | Lista paginada, ordenada por email. |
+| `GET /api/users/{id}` | `ADMIN` | Detalle de un usuario. |
+| `POST /api/users` | `ADMIN` | Crea un usuario con cualquier rol. |
+| `PATCH /api/users/{id}` | `ADMIN` | Activa o desactiva (`{"enabled": false}`). |
+
+Las peticiones autenticadas llevan `Authorization: Bearer <accessToken>`.
 
 Para inspeccionar la base de datos en desarrollo, el perfil `tools` añade pgAdmin:
 
@@ -86,7 +109,9 @@ Desde `backend/`:
 ```
 
 Las pruebas y el arranque local levantan PostgreSQL con Testcontainers, así que Docker debe
-estar corriendo.
+estar corriendo. El arranque local usa los valores de prueba de
+`http/src/test/resources/config/application.properties`: secreto JWT y administrador
+`admin@ecommerce.test` / `admin-test-password`, solo para la máquina local.
 
 ### Frontend
 

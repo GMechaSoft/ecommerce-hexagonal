@@ -275,10 +275,12 @@ revierte: desreferenciar un parámetro `@Nullable` sin comprobarlo debe fallar a
 
 ### 3. Features, en este orden
 
-1. `identity`: registro, login con JWT, gestión de usuarios y roles `ADMIN` / `CUSTOMER`.
-   La configuración de seguridad incluye la propiedad `app.cors.allowed-origins`, vacía por
-   defecto (ADR 0008), y decide si `/actuator/health` es público para el *healthcheck* del
-   backend en compose.
+1. ~~`identity`~~ Hecho: registro, login con JWT (HS256, una hora), gestión de usuarios
+   (listar, ver, crear con rol, activar o desactivar) y roles `ADMIN` / `CUSTOMER`, sin cambio
+   de rol (`docs/requirements.md`). Primer `ADMIN` por propiedades al arrancar.
+   `app.cors.allowed-origins` vacía por defecto (ADR 0008). `/actuator/health` es público y
+   compose lo usa como *healthcheck* del backend. Migración `V1__identity.sql` con
+   `app_user` y `audit_entry`; el puerto `AuditLog` ya se usa (ADR 0009).
 2. `catalog`: CRUD de productos y búsqueda por varios criterios (ADR 0005).
 3. `inventory`: stock en tabla propia con UPDATE condicional atómico; líneas de la orden
    ordenadas por `product_id`; prueba de concurrencia con Testcontainers (N pedidos contra

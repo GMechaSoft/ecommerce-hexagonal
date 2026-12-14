@@ -15,6 +15,28 @@ enunciado deja margen de interpretación. El enunciado original no se incluye en
   frecuentes.
 - **Auditoría:** registro de quién hizo cada acción y cuándo ([ADR 0009](adr/0009-auditoria-con-tabla-propia.md)).
 
+## Identidad y usuarios
+
+El enunciado pide login, creación de usuarios y gestión de usuarios, sin detallar roles ni
+operaciones. Supuestos:
+
+- **Roles:** `ADMIN` gestiona el catálogo, el inventario, los usuarios y los reportes;
+  `CUSTOMER` compra. Los roles son una decisión propia: el enunciado no los menciona, pero el
+  CRUD de productos y los clientes frecuentes necesitan distinguirlos.
+- **Creación de usuarios:** el registro público crea siempre un `CUSTOMER`; un `ADMIN` puede
+  crear usuarios con cualquier rol.
+- **Gestión de usuarios (solo `ADMIN`):** listar con paginación, ver el detalle y activar o
+  desactivar. Un usuario desactivado no puede iniciar sesión.
+- **Sin cambio de rol:** el enunciado no lo pide. El rol se fija al crear el usuario; si hace
+  falta otro, se crea otra cuenta. Así las órdenes de un cliente nunca pasan a pertenecer a
+  un administrador.
+- **Sin borrado físico:** la auditoría guarda el usuario como actor; se desactiva en lugar de
+  borrarse.
+- **Primer `ADMIN`:** se crea al arrancar si no existe ninguno, con el correo y la contraseña
+  de la configuración (`.env`), nunca versionados.
+- **Sesión:** JWT firmado con HS256 y un secreto de configuración, válido una hora y sin
+  *refresh token*.
+
 ## Reglas de descuento
 
 ### Reglas
