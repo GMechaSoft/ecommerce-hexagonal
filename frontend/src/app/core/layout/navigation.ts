@@ -13,6 +13,7 @@ export interface NavItem {
 export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Inicio', path: '/', audience: 'everyone' },
   { label: 'Productos', path: '/products', audience: 'everyone' },
+  { label: 'Órdenes', path: '/orders', audience: 'signed-in' },
   { label: 'Inventario', path: '/inventory', audience: 'ADMIN' },
   { label: 'Usuarios', path: '/users', audience: 'ADMIN' },
 ];

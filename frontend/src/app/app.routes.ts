@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { roleGuard } from './core/auth/auth.guards';
+import { authGuard, roleGuard } from './core/auth/auth.guards';
 import { HomePage } from './core/layout/home-page';
 import { NotFoundPage } from './core/layout/not-found-page';
 
@@ -8,6 +8,11 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', component: HomePage, title: 'Inicio · E-commerce' },
   { path: '', loadChildren: () => import('./features/auth/auth.routes') },
   { path: 'products', loadChildren: () => import('./features/catalog/catalog.routes') },
+  {
+    path: 'orders',
+    canMatch: [authGuard],
+    loadChildren: () => import('./features/orders/orders.routes'),
+  },
   {
     path: 'inventory',
     canMatch: [roleGuard('ADMIN')],

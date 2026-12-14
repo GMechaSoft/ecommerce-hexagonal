@@ -1,0 +1,108 @@
+<header class="page-header">
+  <h1>Nueva orden</h1>
+  <a mat-button routerLink="..">Volver a mis órdenes</a>
+</header>
+
+<mat-card class="card wide-card" appearance="outlined">
+  <mat-card-content>
+    <h2 class="section-title">Buscar productos</h2>
+    <form class="search" [formGroup]="searchForm" (ngSubmit)="searchProducts()" novalidate>
+      <mat-form-field>
+        <mat-label>Nombre, SKU o descripción</mat-label>
+        <input matInput formControlName="text" />
+        <mat-error>{{ fieldError(searchForm.controls.text) }}</mat-error>
+      </mat-form-field>
+      <button mat-stroked-button type="submit">Buscar</button>
+    </form>
+
+    @if (results.isLoading()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Buscando productos" />
+    }
+    @if (results.error(); as error) {
+      <p class="message error" role="alert">{{ searchErrorMessage(error) }}</p>
+    }
+    @if (results.hasValue()) {
+      @let found = results.value();
+      @if (found.length === 0) {
+        <p>No hay productos disponibles con ese texto.</p>
+      } @else {
+        <ul class="results" aria-label="Productos encontrados">
+          @for (product of found; track product.id) {
+            <li>
+              <span>
+                <strong>{{ product.name }}</strong> · {{ product.sku }} ·
+                {{ product.price | price }}
+              </span>
+              <button
+                mat-button
+                type="button"
+                (click)="add(product)"
+                [attr.aria-label]="'Añadir ' + product.name"
+              >
+                Añadir
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    }
+
+    <h2 class="section-title">Tu orden</h2>
+    @if (errorMessage(); as message) {
+      <p class="message error" role="alert">{{ message }}</p>
+    }
+    @if (lines.length === 0) {
+      <p>Busca productos y añádelos a la orden.</p>
+    } @else {
+      <ul class="results" aria-label="Productos de la orden">
+        @for (line of lines.controls; track line.controls.product.value.id; let index = $index) {
+          <li [formGroup]="line">
+            <span>
+              <strong>{{ line.controls.product.value.name }}</strong> ·
+              {{ line.controls.product.value.price | price }}
+            </span>
+            <span class="line-actions">
+              <mat-form-field class="quantity" subscriptSizing="dynamic">
+                <mat-label>Cantidad</mat-label>
+                <input matInput formControlName="quantity" inputmode="numeric" />
+                <mat-error>{{ fieldError(line.controls.quantity) }}</mat-error>
+              </mat-form-field>
+              @if (lineAmount(line); as amount) {
+                <span>{{ amount | price }}</span>
+              }
+              <button
+                mat-button
+                type="button"
+                (click)="remove(index)"
+                [attr.aria-label]="'Quitar ' + line.controls.product.value.name"
+              >
+                Quitar
+              </button>
+            </span>
+          </li>
+        }
+      </ul>
+      <dl class="totals">
+        <dt>Subtotal</dt>
+        <dd data-testid="subtotal">
+          @if (subtotal(); as amount) {
+            {{ amount | price }}
+          } @else {
+            —
+          }
+        </dd>
+      </dl>
+      <p class="hint">Los descuentos se aplican al confirmar la orden.</p>
+    }
+  </mat-card-content>
+  <mat-card-actions align="end">
+    <button
+      mat-flat-button
+      type="button"
+      [disabled]="submitting() || lines.length === 0"
+      (click)="submit()"
+    >
+      {{ submitting() ? 'Confirmando…' : 'Confirmar orden' }}
+    </button>
+  </mat-card-actions>
+</mat-card>

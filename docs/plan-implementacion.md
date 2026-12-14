@@ -29,11 +29,12 @@ Estado:
   - paso 4, frontend: `core` (sesión, interceptores, guards, layout y CSP), `features/auth`
     (login y registro), `features/users` (gestión de usuarios para `ADMIN`),
     `features/catalog` (búsqueda pública y CRUD de productos para `ADMIN`) y
-    `features/inventory` (stock y ajustes para `ADMIN`).
+    `features/inventory` (stock y ajustes para `ADMIN`) y `features/orders` (compra manual y
+    aleatoria, listado y detalle), con la migración `V5` que copia el SKU y el nombre del
+    producto en cada línea.
 - **Pendiente:**
   - revisión detallada de `ordering`, `reporting` y `audit` con el dueño;
-  - paso 4: las demás features del frontend: `features/orders`, `features/reports` y la
-    consulta de auditoría.
+  - paso 4: las demás features del frontend: `features/reports` y la consulta de auditoría.
 
 ## Arquitectura acordada
 
@@ -303,7 +304,7 @@ revierte: desreferenciar un parámetro `@Nullable` sin comprobarlo debe fallar a
    Testcontainers: N compras simultáneas contra stock 1 → 1 éxito, N−1 rechazos, stock final 0.
 4. ~~`ordering`~~ Hecho: órdenes manuales y aleatorias (el sistema elige productos y
    cantidades), solo para `CUSTOMER`; consulta de las propias, o de todas para `ADMIN`. Las
-   líneas copian el precio del catálogo y se descuentan en una transacción, ordenadas por
+   líneas copian el precio del catálogo (y, desde `V5`, el SKU y el nombre) y se descuentan en una transacción, ordenadas por
    `product_id` (ADR 0004). `DiscountPolicy` en el dominio, configurada con
    `app.ordering.discounts.*` (`docs/requirements.md`). Órdenes inmutables, sin cancelación.
    Migración `V4__ordering.sql` (`customer_order`, `order_line`, `order_discount`). Prueba de
@@ -344,7 +345,11 @@ oficial de componentes visuales).
    edición y activación o desactivación para `ADMIN`.
 5. ~~`features/inventory`~~ Hecho: stock paginado de todos los productos y ajustes (sumar o
    restar) en un diálogo.
-6. El resto de features: `orders`, `reports` y la consulta de auditoría.
+6. ~~`features/orders`~~ Hecho: compra manual (búsqueda de productos y cantidades) y
+   aleatoria para `CUSTOMER`, listado y detalle con descuentos. La API se amplió: cada línea
+   copia el SKU y el nombre del producto (`V5__order_line_product.sql`) y la orden trae los
+   datos del cliente.
+7. El resto de features: `reports` y la consulta de auditoría.
 
 ### 5. Entrega
 

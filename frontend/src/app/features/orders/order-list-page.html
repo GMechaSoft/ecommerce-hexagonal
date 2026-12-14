@@ -1,0 +1,74 @@
+<header class="page-header">
+  <h1>{{ isCustomer() ? 'Mis órdenes' : 'Órdenes' }}</h1>
+  @if (isCustomer()) {
+    <div class="header-actions">
+      <button mat-stroked-button type="button" [disabled]="placingRandom()" (click)="placeRandom()">
+        {{ placingRandom() ? 'Creando…' : 'Orden aleatoria' }}
+      </button>
+      <a mat-flat-button routerLink="new">Nueva orden</a>
+    </div>
+  }
+</header>
+
+@if (errorMessage(); as message) {
+  <p class="message error" role="alert">{{ message }}</p>
+}
+
+@if (orders.error(); as error) {
+  <div class="message error" role="alert">
+    {{ loadErrorMessage(error) }}
+    <button mat-button type="button" (click)="orders.reload()">Reintentar</button>
+  </div>
+}
+
+@if (orders.isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando órdenes" />
+}
+
+@if (orders.hasValue()) {
+  @let page = orders.value();
+  <table mat-table [dataSource]="page.items" class="table">
+    <ng-container matColumnDef="placedAt">
+      <th mat-header-cell *matHeaderCellDef>Fecha</th>
+      <td mat-cell *matCellDef="let order">
+        <a [routerLink]="order.id">{{ order.placedAt | date: 'dd/MM/yyyy HH:mm' }}</a>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="customer">
+      <th mat-header-cell *matHeaderCellDef>Cliente</th>
+      <td mat-cell *matCellDef="let order">{{ order.customer.email }}</td>
+    </ng-container>
+    <ng-container matColumnDef="origin">
+      <th mat-header-cell *matHeaderCellDef>Tipo</th>
+      <td mat-cell *matCellDef="let order">{{ originLabel(order.origin) }}</td>
+    </ng-container>
+    <ng-container matColumnDef="lines">
+      <th mat-header-cell *matHeaderCellDef class="numeric">Productos</th>
+      <td mat-cell *matCellDef="let order" class="numeric">{{ order.lines.length }}</td>
+    </ng-container>
+    <ng-container matColumnDef="discount">
+      <th mat-header-cell *matHeaderCellDef class="numeric">Descuento</th>
+      <td mat-cell *matCellDef="let order" class="numeric">{{ order.discountPercentage }} %</td>
+    </ng-container>
+    <ng-container matColumnDef="total">
+      <th mat-header-cell *matHeaderCellDef class="numeric">Total</th>
+      <td mat-cell *matCellDef="let order" class="numeric">{{ order.total | price }}</td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns()"></tr>
+    <tr class="mat-mdc-row" *matNoDataRow>
+      <td class="mat-mdc-cell empty" [attr.colspan]="columns().length">
+        {{ isCustomer() ? 'Todavía no tienes órdenes.' : 'No hay órdenes en esta página.' }}
+      </td>
+    </tr>
+  </table>
+  <mat-paginator
+    [length]="page.totalItems"
+    [pageIndex]="page.page"
+    [pageSize]="page.size"
+    [pageSizeOptions]="pageSizeOptions"
+    (page)="changePage($event)"
+    aria-label="Páginas de órdenes"
+  />
+}

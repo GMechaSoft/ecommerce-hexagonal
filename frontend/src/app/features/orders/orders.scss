@@ -1,0 +1,71 @@
+@use '../../shared/page';
+
+.header-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.numeric {
+  text-align: right;
+}
+
+.wide-card {
+  max-width: 900px;
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: 1fr max-content;
+  gap: 0.25rem 1.5rem;
+  max-width: 360px;
+  margin: 1rem 0 0 auto;
+
+  dd {
+    margin: 0;
+    text-align: right;
+  }
+
+  .grand-total {
+    font: var(--mat-sys-title-medium);
+  }
+}
+
+.search {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+
+  mat-form-field {
+    flex: 1 1 auto;
+  }
+}
+
+.results {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.25rem 0;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+}
+
+.quantity {
+  width: 6rem;
+}
+
+.section-title {
+  font: var(--mat-sys-title-medium);
+  margin: 1.5rem 0 0.5rem;
+}
+
+.line-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
