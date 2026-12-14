@@ -13,7 +13,7 @@ describe('UserCreatePage', () => {
     await t.settle();
   }
 
-  async function submit(): Promise<void> {
+  function submit(): void {
     t.button('Crear usuario').click();
   }
 
@@ -21,7 +21,7 @@ describe('UserCreatePage', () => {
     t = await openUsersPage('/users/new');
     await fill();
 
-    await submit();
+    submit();
     await t.settle();
 
     t.backend.expectNone('/api/users');
@@ -34,7 +34,7 @@ describe('UserCreatePage', () => {
     await fill();
     await t.choose('role', 'Administrador');
 
-    await submit();
+    submit();
     const request = await t.request('/api/users');
     expect(request.request.body).toEqual({
       email: 'luis@example.com',
@@ -54,7 +54,7 @@ describe('UserCreatePage', () => {
     await fill();
     await t.choose('role', 'Cliente');
 
-    await submit();
+    submit();
     (await t.request('/api/users')).flush(
       { status: 409, detail: 'A user with this email already exists' },
       { status: 409, statusText: 'Conflict' },

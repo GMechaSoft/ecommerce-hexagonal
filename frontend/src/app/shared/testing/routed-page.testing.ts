@@ -58,7 +58,13 @@ export async function openRoutedPage(url: string, role: Role | null): Promise<Ro
   }
   const harness = await RouterTestingHarness.create(url);
   const backend = TestBed.inject(HttpTestingController);
-  const page = () => harness.routeNativeElement as HTMLElement;
+  const page = (): HTMLElement => {
+    const element = harness.routeNativeElement;
+    if (element === null) {
+      throw new Error('No page is shown');
+    }
+    return element;
+  };
   const settle = () => harness.fixture.whenStable();
   return {
     harness,

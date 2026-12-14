@@ -32,10 +32,10 @@ Estado:
     `features/inventory` (stock y ajustes para `ADMIN`), `features/orders` (compra manual y
     aleatoria, listado y detalle), con la migración `V5` que copia el SKU y el nombre del
     producto en cada línea, `features/reports` (los tres reportes para `ADMIN`) y
-    `features/audit` (consulta de la auditoría para `ADMIN`). El paso 4 está completo.
+    `features/audit` (consulta de la auditoría para `ADMIN`), y ESLint en el CI. El paso 4
+    está completo.
 - **Pendiente:**
   - revisión detallada de `ordering`, `reporting` y `audit` con el dueño;
-  - ESLint (`angular-eslint`) en el frontend;
   - paso 5, entrega: datos de ejemplo y video.
 
 ## Arquitectura acordada
@@ -355,6 +355,8 @@ oficial de componentes visuales).
    `ADMIN`.
 8. ~~`features/audit`~~ Hecho: la auditoría paginada para `ADMIN`, con filtros de acción,
    días y actor en la URL.
+9. ~~ESLint~~ Hecho: `angular-eslint` con las reglas recomendadas que usan los tipos de
+   TypeScript, más `OnPush`, signals, el control de flujo nuevo y `===`; corre en el CI.
 
 ### 5. Entrega
 

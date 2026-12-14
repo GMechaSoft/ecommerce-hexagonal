@@ -9,13 +9,16 @@ import { AuthSession } from './auth-session';
  * credentials on the login form, is left to the page that made the request. Either way the
  * error goes on to the caller.
  */
+/** `HttpErrorResponse.status` is a plain number, so the enum is compared as one. */
+const UNAUTHORIZED: number = HttpStatusCode.Unauthorized;
+
 export const sessionExpiredInterceptor: HttpInterceptorFn = (request, next) => {
   const session = inject(AuthSession);
   return next(request).pipe(
     catchError((error: unknown) => {
       if (
         error instanceof HttpErrorResponse &&
-        error.status === HttpStatusCode.Unauthorized &&
+        error.status === UNAUTHORIZED &&
         request.headers.has('Authorization')
       ) {
         session.expire();

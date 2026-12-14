@@ -128,6 +128,7 @@ npm ci
 npm start                    # http://localhost:4200; reenvía /api a localhost:8080
 npx ng test --watch=false
 npx prettier --check src
+npm run lint                 # ESLint con angular-eslint
 npm run build
 ```
 

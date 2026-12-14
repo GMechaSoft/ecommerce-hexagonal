@@ -91,14 +91,15 @@ export class ProductListPage {
       : ['name', 'sku', 'category', 'price'],
   );
 
-  protected readonly filters = inject(NonNullableFormBuilder).group(
+  private readonly fb = inject(NonNullableFormBuilder);
+  protected readonly filters = this.fb.group(
     {
       text: ['', Validators.maxLength(PRODUCT_LIMITS.nameMaxLength)],
       category: ['', Validators.maxLength(PRODUCT_LIMITS.categoryMaxLength)],
       minPrice: ['', amount],
       maxPrice: ['', amount],
-      status: ['ACTIVE' as ProductStatus],
-      sort: ['NAME' as ProductSort],
+      status: this.fb.control<ProductStatus>('ACTIVE'),
+      sort: this.fb.control<ProductSort>('NAME'),
     },
     { validators: priceRangeInOrder },
   );

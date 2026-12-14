@@ -34,7 +34,13 @@ export async function openAuthPage(url: string): Promise<AuthPageTest> {
     ],
   });
   const harness = await RouterTestingHarness.create(url);
-  const page = () => harness.routeNativeElement as HTMLElement;
+  const page = (): HTMLElement => {
+    const element = harness.routeNativeElement;
+    if (element === null) {
+      throw new Error('No page is shown');
+    }
+    return element;
+  };
   const settle = () => harness.fixture.whenStable();
   return {
     harness,

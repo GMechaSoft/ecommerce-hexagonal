@@ -85,9 +85,10 @@ export class AuditPage {
     return rows.find((row) => row.actorId === actorId)?.actorEmail ?? null;
   });
 
-  protected readonly filters = inject(NonNullableFormBuilder).group(
+  private readonly fb = inject(NonNullableFormBuilder);
+  protected readonly filters = this.fb.group(
     {
-      action: ['' as AuditAction | ''],
+      action: this.fb.control<AuditAction | ''>(''),
       from: [''],
       to: [''],
     },

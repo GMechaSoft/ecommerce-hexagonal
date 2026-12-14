@@ -30,8 +30,18 @@ export function textOrNull(value: string | null): string | null {
   return trimmed === '' ? null : trimmed;
 }
 
+/** What Angular's `min`, `max`, `minlength` and `maxlength` validators report. */
+interface LimitErrors {
+  min?: { min: number };
+  max?: { max: number };
+  minlength?: { requiredLength: number };
+  maxlength?: { requiredLength: number };
+}
+
 function isEmpty(value: unknown): boolean {
-  return value === null || value === undefined || String(value).trim() === '';
+  return (
+    value === null || value === undefined || (typeof value === 'string' && value.trim() === '')
+  );
 }
 
 /** On a confirmation field: it must repeat the `password` field of the same form. */
@@ -56,6 +66,7 @@ export function fieldError(control: AbstractControl): string | null {
   if (errors === null) {
     return null;
   }
+  const { min, max, minlength, maxlength } = errors as LimitErrors;
   if (typeof errors['server'] === 'string') {
     return errors['server'];
   }
@@ -74,20 +85,20 @@ export function fieldError(control: AbstractControl): string | null {
   if (errors['wholeNumber']) {
     return 'Escribe un número entero, sin decimales.';
   }
-  if (errors['min']) {
-    return `Debe ser como mínimo ${errors['min'].min}.`;
+  if (min !== undefined) {
+    return `Debe ser como mínimo ${min.min}.`;
   }
-  if (errors['max']) {
-    return `Debe ser como máximo ${errors['max'].max}.`;
+  if (max !== undefined) {
+    return `Debe ser como máximo ${max.max}.`;
   }
   if (errors['email']) {
     return 'Escribe un email válido.';
   }
-  if (errors['minlength']) {
-    return `Debe tener al menos ${errors['minlength'].requiredLength} caracteres.`;
+  if (minlength !== undefined) {
+    return `Debe tener al menos ${minlength.requiredLength} caracteres.`;
   }
-  if (errors['maxlength']) {
-    return `Debe tener como máximo ${errors['maxlength'].requiredLength} caracteres.`;
+  if (maxlength !== undefined) {
+    return `Debe tener como máximo ${maxlength.requiredLength} caracteres.`;
   }
   return 'El valor no es válido.';
 }
