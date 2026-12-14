@@ -1,0 +1,29 @@
+<mat-toolbar class="toolbar">
+  <a class="brand" routerLink="/">E-commerce</a>
+
+  <nav class="nav" aria-label="Menú principal">
+    @for (item of navItems(); track item.path) {
+      <a
+        mat-button
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+        ariaCurrentWhenActive="page"
+        >{{ item.label }}</a
+      >
+    }
+  </nav>
+
+  <span class="spacer"></span>
+
+  @if (session.currentUser(); as user) {
+    <span class="user" data-testid="current-user">{{ user.fullName }} ({{ user.role }})</span>
+    <button mat-stroked-button type="button" (click)="signOut()">Cerrar sesión</button>
+  } @else {
+    <a mat-flat-button routerLink="/login">Iniciar sesión</a>
+  }
+</mat-toolbar>
+
+<main class="content">
+  <router-outlet />
+</main>

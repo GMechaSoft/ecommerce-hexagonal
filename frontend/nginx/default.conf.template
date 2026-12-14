@@ -3,6 +3,12 @@ server {
     server_name _;
     root /usr/share/nginx/html;
 
+    # Content-Security-Policy (ADR 0010): only scripts served by this app may run, which keeps
+    # an injected script from reading the token in sessionStorage. 'unsafe-inline' in style-src
+    # is for the <style> tags Angular adds for component styles. A location block that declares
+    # its own add_header stops inheriting this one, so none of them does.
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+
     # REST API: the path is forwarded unchanged, so the backend owns the /api prefix
     # and the same URLs work with or without this proxy.
     location /api/ {

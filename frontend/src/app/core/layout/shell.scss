@@ -1,0 +1,42 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.toolbar {
+  gap: 0.5rem;
+}
+
+.brand {
+  color: inherit;
+  font: var(--mat-sys-title-large);
+  text-decoration: none;
+  margin-right: 1rem;
+}
+
+.nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.active {
+  background-color: var(--mat-sys-secondary-container);
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.user {
+  font: var(--mat-sys-body-medium);
+}
+
+.content {
+  flex: 1 1 auto;
+  padding: 1.5rem;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}

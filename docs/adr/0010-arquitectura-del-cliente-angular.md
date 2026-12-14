@@ -82,8 +82,10 @@ src/app/
   que lleguen al código que la hizo):
   - `authInterceptor`: añade la cabecera `Authorization: Bearer <token>` (la forma estándar
     de enviar el token de sesión al servidor) a las peticiones a la API;
-  - `errorInterceptor`: ante un 401 (código HTTP de «no autenticado», por ejemplo con el
-    token vencido) cierra la sesión y lleva al login.
+  - `sessionExpiredInterceptor`: ante un 401 (código HTTP de «no autenticado», por ejemplo
+    con el token vencido) en una petición que llevaba el token, cierra la sesión y lleva al
+    login. Un 401 sin token, como el de un login con credenciales incorrectas, llega intacto
+    a la página que hizo la petición, que muestra el error.
 - La URL base es un `InjectionToken` (clave con la que el inyector de dependencias de
   Angular entrega un valor que no es una clase, aquí un texto) llamado `API_BASE_URL`, que se
   rellena desde `environment.ts` (archivo de configuración que se sustituye según el entorno
@@ -133,7 +135,9 @@ src/app/
   consideradas»).
 - **Guards funcionales** (`CanMatchFn`: funciones que el router de Angular ejecuta antes de
   activar una ruta para decidir si el usuario puede entrar). `authGuard` exige sesión y
-  `roleGuard('ADMIN')` restringe usuarios, catálogo, inventario y reportes. Ocultar menús y
+  `roleGuard('ADMIN')` restringe usuarios, inventario, reportes y la gestión del catálogo
+  (crear, editar, dar de baja y reactivar). Buscar y ver productos activos es público, como
+  en el backend (`docs/requirements.md`, «Catálogo»). Ocultar menús y
   rutas es comodidad para el usuario, no seguridad: el backend vuelve a comprobar el rol en
   cada petición.
 
