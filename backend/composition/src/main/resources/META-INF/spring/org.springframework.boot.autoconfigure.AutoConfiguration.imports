@@ -2,3 +2,4 @@ com.ecommerce.composition.shared.PersistenceConfiguration
 com.ecommerce.composition.shared.ClockConfiguration
 com.ecommerce.composition.audit.AuditConfiguration
 com.ecommerce.composition.identity.IdentityConfiguration
+com.ecommerce.composition.catalog.CatalogConfiguration

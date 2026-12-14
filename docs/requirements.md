@@ -37,6 +37,27 @@ operaciones. Supuestos:
 - **Sesión:** JWT firmado con HS256 y un secreto de configuración, válido una hora y sin
   *refresh token*.
 
+## Catálogo
+
+El enunciado pide un CRUD y búsqueda de productos por distintos criterios, sin detallar los
+datos. Supuestos:
+
+- **Datos de un producto:** SKU (código del negocio, único e inmutable, en mayúsculas),
+  nombre, descripción opcional, categoría (texto libre) y precio en una sola moneda, con dos
+  decimales y mayor que `0`. El stock no es parte del producto: lo gestiona `inventory`
+  ([ADR 0004](adr/0004-separacion-modelo-dominio-y-persistencia.md)).
+- **Baja:** desactiva el producto, no lo borra. Deja de verse y de venderse, pero las
+  órdenes y los reportes lo siguen referenciando, y se puede reactivar.
+- **Lectura pública:** cualquiera, sin iniciar sesión, busca y ve los productos activos. Un
+  `ADMIN` ve también los inactivos; para los demás, un producto inactivo no existe (404).
+  Crear, editar, dar de baja y reactivar: solo `ADMIN`.
+- **Criterios de búsqueda,** combinables: texto contenido en el SKU, el nombre o la
+  descripción; categoría exacta; rango de precio, con ambos extremos incluidos; y estado
+  (solo `ADMIN`). Sin distinguir mayúsculas. Orden por nombre, precio ascendente o
+  descendente, o más recientes primero; con paginación.
+- **Sin categorías como entidad:** la categoría es texto normalizado (sin espacios repetidos).
+  Una tabla de categorías añadiría un segundo CRUD que el enunciado no pide.
+
 ## Reglas de descuento
 
 ### Reglas

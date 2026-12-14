@@ -78,6 +78,12 @@ Bajo `/api`, con JSON. Los errores responden `application/problem+json` (RFC 945
 | `GET /api/users/{id}` | `ADMIN` | Detalle de un usuario. |
 | `POST /api/users` | `ADMIN` | Crea un usuario con cualquier rol. |
 | `PATCH /api/users/{id}` | `ADMIN` | Activa o desactiva (`{"enabled": false}`). |
+| `GET /api/products` | Público | Búsqueda paginada: `q`, `category`, `minPrice`, `maxPrice`, `status` (solo `ADMIN`), `sort` (`NAME`, `PRICE_ASC`, `PRICE_DESC`, `NEWEST`), `page`, `size`. |
+| `GET /api/products/{id}` | Público | Detalle de un producto activo (`ADMIN`: también inactivos). |
+| `POST /api/products` | `ADMIN` | Crea un producto. |
+| `PUT /api/products/{id}` | `ADMIN` | Reemplaza nombre, descripción, categoría y precio (el SKU no cambia). |
+| `PATCH /api/products/{id}` | `ADMIN` | Activa o desactiva (`{"active": false}`). |
+| `DELETE /api/products/{id}` | `ADMIN` | Baja lógica: desactiva el producto. |
 
 Las peticiones autenticadas llevan `Authorization: Bearer <accessToken>`.
 

@@ -1,15 +1,15 @@
-package com.ecommerce.application.identity;
+package com.ecommerce.application.support;
 
 import com.ecommerce.domain.audit.AuditEntry;
 import com.ecommerce.domain.audit.AuditLog;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Fake audit log that remembers which method recorded each entry. */
-final class RecordingAuditLog implements AuditLog {
+/** Fake audit log for handler tests; remembers which method recorded each entry. */
+public final class RecordingAuditLog implements AuditLog {
 
-    final List<AuditEntry> inTransaction = new ArrayList<>();
-    final List<AuditEntry> independent = new ArrayList<>();
+    public final List<AuditEntry> inTransaction = new ArrayList<>();
+    public final List<AuditEntry> independent = new ArrayList<>();
 
     @Override
     public void record(AuditEntry entry) {

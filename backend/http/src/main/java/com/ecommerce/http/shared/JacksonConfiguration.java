@@ -1,5 +1,6 @@
 package com.ecommerce.http.shared;
 
+import com.ecommerce.domain.catalog.ProductId;
 import com.ecommerce.domain.identity.UserId;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,6 +17,8 @@ class JacksonConfiguration {
 
     @Bean
     JacksonModule valueObjectsModule() {
-        return new SimpleModule("value-objects").addSerializer(UserId.class, ToStringSerializer.instance);
+        return new SimpleModule("value-objects")
+                .addSerializer(UserId.class, ToStringSerializer.instance)
+                .addSerializer(ProductId.class, ToStringSerializer.instance);
     }
 }

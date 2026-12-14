@@ -281,7 +281,11 @@ revierte: desreferenciar un parámetro `@Nullable` sin comprobarlo debe fallar a
    `app.cors.allowed-origins` vacía por defecto (ADR 0008). `/actuator/health` es público y
    compose lo usa como *healthcheck* del backend. Migración `V1__identity.sql` con
    `app_user` y `audit_entry`; el puerto `AuditLog` ya se usa (ADR 0009).
-2. `catalog`: CRUD de productos y búsqueda por varios criterios (ADR 0005).
+2. ~~`catalog`~~ Hecho: CRUD de productos con baja lógica y búsqueda por texto, categoría,
+   rango de precio y estado, con orden y paginación, mediante el puerto de lectura
+   `ProductSearchReader` (ADR 0005). Lectura pública de los productos activos; cambios solo
+   `ADMIN` (`docs/requirements.md`). Migración `V2__catalog.sql`. `Money` vive en
+   `domain.shared` para que lo use `ordering`.
 3. `inventory`: stock en tabla propia con UPDATE condicional atómico; líneas de la orden
    ordenadas por `product_id`; prueba de concurrencia con Testcontainers (N pedidos contra
    stock 1 → 1 éxito, N−1 errores 422, stock final 0).

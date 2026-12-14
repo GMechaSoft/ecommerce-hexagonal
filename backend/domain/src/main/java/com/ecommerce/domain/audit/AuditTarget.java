@@ -1,5 +1,6 @@
 package com.ecommerce.domain.audit;
 
+import com.ecommerce.domain.catalog.ProductId;
 import com.ecommerce.domain.identity.UserId;
 import com.ecommerce.domain.shared.Preconditions;
 
@@ -7,6 +8,7 @@ import com.ecommerce.domain.shared.Preconditions;
 public record AuditTarget(String type, String id) {
 
     public static final String USER = "USER";
+    public static final String PRODUCT = "PRODUCT";
 
     public AuditTarget {
         type = Preconditions.requireText(type, "targetType", 50);
@@ -15,5 +17,9 @@ public record AuditTarget(String type, String id) {
 
     public static AuditTarget user(UserId userId) {
         return new AuditTarget(USER, userId.toString());
+    }
+
+    public static AuditTarget product(ProductId productId) {
+        return new AuditTarget(PRODUCT, productId.toString());
     }
 }
