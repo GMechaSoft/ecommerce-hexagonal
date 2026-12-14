@@ -74,6 +74,9 @@ export function fieldError(control: AbstractControl): string | null {
   if (errors['wholeNumber']) {
     return 'Escribe un número entero, sin decimales.';
   }
+  if (errors['min']) {
+    return `Debe ser como mínimo ${errors['min'].min}.`;
+  }
   if (errors['max']) {
     return `Debe ser como máximo ${errors['max'].max}.`;
   }

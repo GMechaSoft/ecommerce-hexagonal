@@ -27,11 +27,13 @@ Estado:
     `V1` a `V4`. El paso 3 está completo;
   - paso 4, decisiones del frontend: estructura, estado, sesión e interfaz (ADR 0010);
   - paso 4, frontend: `core` (sesión, interceptores, guards, layout y CSP), `features/auth`
-    (login y registro), `features/users` (gestión de usuarios para `ADMIN`) y
-    `features/catalog` (búsqueda pública y CRUD de productos para `ADMIN`).
+    (login y registro), `features/users` (gestión de usuarios para `ADMIN`),
+    `features/catalog` (búsqueda pública y CRUD de productos para `ADMIN`) y
+    `features/inventory` (stock y ajustes para `ADMIN`).
 - **Pendiente:**
   - revisión detallada de `ordering`, `reporting` y `audit` con el dueño;
-  - paso 4: las demás features del frontend, empezando por `features/inventory`.
+  - paso 4: las demás features del frontend: `features/orders`, `features/reports` y la
+    consulta de auditoría.
 
 ## Arquitectura acordada
 
@@ -340,7 +342,9 @@ oficial de componentes visuales).
    desactivar.
 4. ~~`features/catalog`~~ Hecho: búsqueda pública con filtros en la URL, detalle, y alta,
    edición y activación o desactivación para `ADMIN`.
-5. El resto de features, cada una cuando su API exista en el backend.
+5. ~~`features/inventory`~~ Hecho: stock paginado de todos los productos y ajustes (sumar o
+   restar) en un diálogo.
+6. El resto de features: `orders`, `reports` y la consulta de auditoría.
 
 ### 5. Entrega
 

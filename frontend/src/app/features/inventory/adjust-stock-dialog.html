@@ -1,0 +1,40 @@
+<h2 mat-dialog-title>Ajustar stock</h2>
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <mat-dialog-content>
+    <p class="product">
+      <strong>{{ item.name }}</strong> ({{ item.sku }}): {{ item.stock | number }} unidades.
+    </p>
+    @if (errorMessage(); as message) {
+      <p class="message error" role="alert">{{ message }}</p>
+    }
+    <mat-radio-group formControlName="type" aria-label="Tipo de ajuste" class="types">
+      @for (type of types; track type) {
+        <mat-radio-button [value]="type">{{ adjustmentLabel(type) }}</mat-radio-button>
+      }
+    </mat-radio-group>
+    @if (form.controls.type.touched && form.controls.type.invalid) {
+      <p class="field-error" role="alert">Elige si sumas o restas unidades.</p>
+    }
+    <mat-form-field class="quantity">
+      <mat-label>Cantidad</mat-label>
+      <input matInput formControlName="quantity" inputmode="numeric" required />
+      <mat-error>{{ fieldError(form.controls.quantity) }}</mat-error>
+    </mat-form-field>
+    @let result = resultingStock();
+    @if (form.hasError('notEnoughStock')) {
+      <p class="field-error" role="alert">Solo hay {{ item.stock | number }} unidades.</p>
+    } @else if (form.hasError('overStockMax')) {
+      <p class="field-error" role="alert">
+        El stock no puede superar {{ limits.stockMax | number }} unidades.
+      </p>
+    } @else if (result !== null) {
+      <p data-testid="resulting-stock">Quedarán {{ result | number }} unidades.</p>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancelar</button>
+    <button mat-flat-button type="submit" [disabled]="submitting()">
+      {{ submitting() ? 'Guardando…' : 'Guardar ajuste' }}
+    </button>
+  </mat-dialog-actions>
+</form>

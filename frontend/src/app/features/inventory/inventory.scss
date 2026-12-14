@@ -1,0 +1,39 @@
+@use '../../shared/page';
+
+.numeric {
+  text-align: right;
+}
+
+.out-of-stock {
+  color: var(--mat-sys-error);
+  font-weight: 500;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.product {
+  margin-top: 0;
+}
+
+.types {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.quantity {
+  width: 100%;
+}
+
+.field-error {
+  margin: 0 0 0.5rem;
+  color: var(--mat-sys-error);
+  font: var(--mat-sys-body-small);
+}

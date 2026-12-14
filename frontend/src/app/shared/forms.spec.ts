@@ -99,6 +99,7 @@ describe('fieldError', () => {
     [control('ana', Validators.email), 'Escribe un email válido.'],
     [control('abc', Validators.minLength(8)), 'Debe tener al menos 8 caracteres.'],
     [control('abcdef', Validators.maxLength(5)), 'Debe tener como máximo 5 caracteres.'],
+    [control('0', Validators.min(1)), 'Debe ser como mínimo 1.'],
     [control('12', Validators.max(10)), 'Debe ser como máximo 10.'],
     [control('0', positiveAmount), 'Debe ser mayor que 0.'],
   ])('explains the error of %#', (field, message) => {

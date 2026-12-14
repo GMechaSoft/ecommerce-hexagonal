@@ -9,6 +9,11 @@ export const routes: Routes = [
   { path: '', loadChildren: () => import('./features/auth/auth.routes') },
   { path: 'products', loadChildren: () => import('./features/catalog/catalog.routes') },
   {
+    path: 'inventory',
+    canMatch: [roleGuard('ADMIN')],
+    loadChildren: () => import('./features/inventory/inventory.routes'),
+  },
+  {
     path: 'users',
     canMatch: [roleGuard('ADMIN')],
     loadChildren: () => import('./features/users/users.routes'),
