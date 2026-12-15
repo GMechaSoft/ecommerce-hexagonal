@@ -161,34 +161,51 @@ Monolito modular hexagonal, con un módulo Maven por capa.
 
 ### 1. Reestructurar `backend/` en módulos (ADR 0001, 0002 y 0007)
 
-- **`backend/pom.xml` pasa a ser un agregador:**
+Se hace en dos pasos con commits separados: si algo falla, se sabe si fue la estructura o el
+análisis de nulabilidad.
+
+#### 1a. Estructura
+
+- **`backend/pom.xml` pasa a ser un agregador**:
   - `packaging pom`, padre `spring-boot-starter-parent` 4.2.0 y Java 21;
-  - `dependencyManagement` para los módulos internos y JSpecify;
-  - en `pluginManagement`, `maven-compiler-plugin` con Error Prone + NullAway
-    (`annotationProcessorPaths`, `-XDcompilePolicy=simple`, `-Xplugin:ErrorProne`,
-    `-XepOpt:NullAway:OnlyNullMarked=true`, `-XepOpt:NullAway:JSpecifyMode=true`,
-    `-XepOpt:NullAway:ExcludedClassAnnotations=jakarta.persistence.Entity`);
-  - `.mvn/jvm.config` con los `--add-exports`/`--add-opens` que Error Prone exige;
-  - las versiones de JSpecify, Error Prone y NullAway se toman de Maven Central al
-    implementar.
-- **Módulos:** `domain`, `application`, `persistence`, `security`, `composition` y `http`
-  (`security` vacío hasta construir `identity`).
-  - Cada uno con su `pom.xml`, su paquete raíz `com.ecommerce.<capa>`, JSpecify como
-    `provided` y un `package-info.java` con `@NullMarked`.
-  - Las dependencias son las de la tabla de §1, con las reglas de alcance de §2.
-  - `http` declara `composition` con `<scope>runtime</scope>`.
+  - `<modules>`: `domain`, `application`, `persistence`, `security`, `composition`, `http`;
+  - `dependencyManagement` (como `Directory.Packages.props`) para los seis módulos y
+    JSpecify; la versión de JSpecify se toma de Maven Central al implementar;
+  - sin `<dependencies>` ni plugins de build: cada módulo declara lo suyo.
+- **Módulos:** cada uno tiene su `pom.xml`, su paquete raíz `com.ecommerce.<capa>`, JSpecify
+  como `provided` y un `package-info.java` con `@NullMarked`. Se aplican las reglas de
+  alcance de §2.
+
+  | Módulo | Nuestros módulos | Terceros |
+  |---|---|---|
+  | `domain` | — | JSpecify (`provided`) |
+  | `application` | `domain` | `spring-tx` |
+  | `persistence` | `domain` | `spring-boot-starter-data-jpa`, `spring-boot-starter-flyway`; `flyway-database-postgresql` y `postgresql` (`runtime`) |
+  | `security` | `application` | `spring-security-crypto`, `spring-security-oauth2-jose` |
+  | `composition` | `domain`, `application`, `persistence`, `security` | `spring-boot-autoconfigure` |
+  | `http` | `application`, `domain`; `composition` (`runtime`) | starters `webmvc`, `security`, `security-oauth2-resource-server`, `validation`, `actuator`; en pruebas, sus `*-test`, `spring-boot-testcontainers`, `testcontainers-junit-jupiter` y `testcontainers-postgresql` |
+
+  - El driver de PostgreSQL y Flyway van en `persistence`, que es quien conoce la base de
+    datos. Como son `runtime`, llegan a `http` al ejecutar pero no al compilar.
 - **`http`:**
-  - `EcommerceApplication` (antes `src/main/java/com/ecommerce/BackendApplication.java`);
-  - `application.properties`;
-  - la configuración de Testcontainers de las pruebas (con `postgres:18-alpine` en lugar de
-    `postgres:latest`);
+  - `com.ecommerce.http.EcommerceApplication` con `@SpringBootApplication` (sustituye a
+    `BackendApplication`);
+  - `application.properties` (`spring.application.name=ecommerce`);
+  - en pruebas: `EcommerceApplicationTests` (`contextLoads`), `TestEcommerceApplication` y
+    `TestcontainersConfiguration`, que usa `postgres:18-alpine` en lugar de `postgres:latest`;
   - es el único módulo con `spring-boot-maven-plugin`.
 - **`composition`:**
-  - `PersistenceConfiguration`, con `@EnableJpaRepositories` y `@EntityScan`, ordenada con
-    `@AutoConfiguration(before = …)` antes de la auto-configuración de JPA de Boot (ADR 0002);
-  - un `@AutoConfiguration` vacío por feature;
-  - el archivo `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`.
-- Todavía sin código de negocio. Se borra el `src/` del módulo único.
+  - `PersistenceConfiguration`, con `@EnableJpaRepositories` y `@EntityScan` sobre
+    `com.ecommerce.persistence`, ordenada con `@AutoConfiguration(before = …)` antes de la
+    auto-configuración de JPA de Boot (ADR 0002). Los nombres de las clases de
+    auto-configuración de Boot 4 se comprueban en el jar al implementar;
+  - el archivo `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`;
+  - sin `@AutoConfiguration` vacíos por feature: se crean al construir cada feature.
+- **`persistence`:** carpeta `src/main/resources/db/migration/`. Si Flyway no arranca sin
+  migraciones, la primera será una `V1__baseline.sql` vacía.
+- **`domain`, `application` y `security`:** solo `package-info.java`.
+- Se borra el `src/` del módulo único. `mvnw`, `.mvn/wrapper`, `.gitattributes` y
+  `.gitignore` se quedan. Todavía sin código de negocio.
 
 **Verificación:**
 
@@ -197,13 +214,29 @@ Monolito modular hexagonal, con un módulo Maven por capa.
   ejecución.
 - `./mvnw -pl http -am dependency:tree -Dscope=compile`: en el árbol de `http` no aparecen
   `persistence`, `security` ni `composition`.
-- Pruebas negativas, temporales y revertidas; en todas la compilación debe fallar:
+- Pruebas negativas, temporales y revertidas. En todas la compilación debe fallar; como los
+  módulos están vacíos, cada prueba crea una clase `public` temporal en el módulo de destino:
   - en `http`, importar una clase de `com.ecommerce.persistence`, `com.ecommerce.security` o
     `com.ecommerce.composition`;
   - en `application`, importar una clase de `com.ecommerce.persistence`;
   - en `persistence`, importar una clase de `com.ecommerce.application`;
-  - en `domain`, importar una clase de `com.ecommerce.application`;
-  - en cualquier módulo, desreferenciar un parámetro `@Nullable` sin comprobarlo (NullAway).
+  - en `domain`, importar una clase de `com.ecommerce.application`.
+- Commit: `refactor(backend): split into layered maven modules`.
+
+#### 1b. Error Prone + NullAway (ADR 0006)
+
+- En `pluginManagement` del agregador, `maven-compiler-plugin` con Error Prone + NullAway:
+  - `annotationProcessorPaths`;
+  - `-XDcompilePolicy=simple`;
+  - `-Xplugin:ErrorProne`;
+  - `-XepOpt:NullAway:OnlyNullMarked=true`;
+  - `-XepOpt:NullAway:JSpecifyMode=true`;
+  - `-XepOpt:NullAway:ExcludedClassAnnotations=jakarta.persistence.Entity`.
+- `.mvn/jvm.config` con los `--add-exports`/`--add-opens` que Error Prone exige.
+- Las versiones de Error Prone y NullAway se toman de Maven Central al implementar.
+
+**Verificación:** `./mvnw -B verify` sigue en verde. La prueba negativa es temporal y se
+revierte: desreferenciar un parámetro `@Nullable` sin comprobarlo debe fallar al compilar.
 
 ### 2. Entorno y calidad
 
